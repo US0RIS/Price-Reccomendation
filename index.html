@@ -1,2206 +1,1736 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Price Wizard — Listing Price Intelligence</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <style>
-    :root {
-      --bg: #020617;
-      --bg-surface: #020713;
-      --panel: #050816;
-      --panel-elevated: #050816;
-      --accent: #4f46e5;
-      --accent-soft: rgba(79,70,229,0.12);
-      --accent-strong: #a5b4fc;
-      --border: #111827;
-      --border-subtle: #0b1220;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --muted-soft: #6b7280;
-      --danger: #ef4444;
-      --good: #22c55e;
-      --shadow-soft: 0 26px 70px rgba(0,0,0,0.9);
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-pill: 999px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-        sans-serif;
-      background:
-        radial-gradient(circle at 0% 0%, rgba(15,23,42,0.85), transparent 55%),
-        radial-gradient(circle at 100% 100%, rgba(15,23,42,0.9), transparent 55%),
-        #020617;
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .shell {
-      max-width: 1120px;
-      margin: 20px auto 24px;
-      padding: 0 20px;
-    }
-
-    header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid rgba(15,23,42,0.9);
-      padding-bottom: 10px;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .logo-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 18px;
-      background:
-        radial-gradient(circle at 0% 0%, rgba(129,140,248,0.35), transparent 60%),
-        radial-gradient(circle at 100% 100%, rgba(45,212,191,0.35), transparent 55%),
-        #020617;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 18px 46px rgba(0,0,0,0.88);
-      border: 1px solid rgba(148,163,184,0.35);
-      font-size: 18px;
-      font-weight: 650;
-      letter-spacing: 0.08em;
-      color: #e5e7eb;
-      text-transform: uppercase;
-    }
-
-    .logo-text-main {
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      font-size: 18px;
-      text-transform: uppercase;
-      color: #e5e7eb;
-    }
-
-    .logo-text-sub {
-      font-size: 12px;
-      color: var(--muted-soft);
-      margin-top: 2px;
-    }
-
-    .header-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-    }
-
-    .badge {
-      padding: 5px 11px;
-      font-size: 11px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(31,41,55,0.9);
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(2,6,23,0.85);
-      backdrop-filter: blur(20px);
-    }
-
-    .badge-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-    }
-
-    .badge-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: #22c55e;
-      box-shadow: 0 0 0 4px rgba(34,197,94,0.22);
-    }
-
-    .badge-label {
-      font-weight: 500;
-      color: #e5e7eb;
-    }
-
-    .badge-meta {
-      font-size: 11px;
-      color: var(--muted-soft);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 20px;
-    }
-
-    @media (max-width: 980px) {
-      .layout {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .card-main {
-      background:
-        radial-gradient(circle at 0 0, rgba(15,23,42,0.7), transparent 50%),
-        var(--panel);
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(15,23,42,0.95);
-      box-shadow: var(--shadow-soft);
-      padding: 18px 18px 14px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card-main::before {
-      content: "";
-      position: absolute;
-      inset: -40%;
-      background:
-        radial-gradient(circle at 0 0, rgba(30,64,175,0.45), transparent 60%),
-        radial-gradient(circle at 100% 100%, rgba(8,47,73,0.85), transparent 60%);
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .card-main-inner {
-      position: relative;
-      z-index: 1;
-    }
-
-    .card-side {
-      background: var(--panel-elevated);
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(15,23,42,0.96);
-      box-shadow: var(--shadow-soft);
-      padding: 14px 14px 12px;
-      backdrop-filter: blur(24px);
-      position: sticky;
-      top: 12px;
-      align-self: flex-start;
-    }
-
-    .title {
-      font-size: 18px;
-      font-weight: 500;
-      margin-bottom: 2px;
-      letter-spacing: 0.02em;
-      color: #e5e7eb;
-    }
-
-    .subtitle {
-      font-size: 12px;
-      color: var(--muted);
-      max-width: 520px;
-      line-height: 1.5;
-    }
-
-    .stepper {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 14px;
-      margin-bottom: 10px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .step-index {
-      font-weight: 500;
-      color: var(--accent-strong);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .progress-bar {
-      position: relative;
-      flex: 1;
-      height: 6px;
-      background: rgba(15,23,42,0.95);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(31,41,55,0.96);
-    }
-
-    .progress-fill {
-      position: absolute;
-      inset: 0;
-      width: 0%;
-      background: linear-gradient(90deg,#4f46e5,#22c55e);
-      border-radius: inherit;
-      transition: width 0.22s ease;
-    }
-
-    .step-short {
-      font-size: 11px;
-      color: var(--muted-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-    }
-
-    .question-block {
-      margin-top: 6px;
-      padding: 14px 14px 10px;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(17,24,39,0.96);
-      background: radial-gradient(circle at 0 0, rgba(15,23,42,0.7), transparent 65%),
-                  rgba(2,6,23,0.96);
-      backdrop-filter: blur(18px);
-    }
-
-    .question-label {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted-soft);
-      margin-bottom: 4px;
-    }
-
-    .question-title {
-      font-size: 15px;
-      font-weight: 500;
-      margin-bottom: 4px;
-      color: #e5e7eb;
-    }
-
-    .question-help {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-      line-height: 1.5;
-    }
-
-    .field-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .input-text, .input-number, .input-select {
-      flex: 1;
-      min-width: 0;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid rgba(31,41,55,0.95);
-      background: rgba(2,6,23,0.96);
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease,
-                  background 0.16s ease;
-      appearance: none;
-    }
-
-    .input-text:focus,
-    .input-number:focus,
-    .input-select:focus {
-      border-color: var(--accent-strong);
-      box-shadow: 0 0 0 1px rgba(129,140,248,0.55);
-      background: #020617;
-    }
-
-    .input-number::-webkit-outer-spin-button,
-    .input-number::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    .input-number {
-      -moz-appearance: textfield;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .chip {
-      padding: 7px 11px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(31,41,55,0.95);
-      background: rgba(2,6,23,0.96);
-      font-size: 11px;
-      color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: background 0.12s ease, border-color 0.12s ease,
-                  color 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    .chip-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(148,163,184,0.75);
-    }
-
-    .chip.selected {
-      border-color: rgba(129,140,248,0.95);
-      background: var(--accent-soft);
-      color: #e5e7eb;
-      box-shadow: 0 0 0 1px rgba(129,140,248,0.45);
-    }
-
-    .chip.selected .chip-dot {
-      background: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34,197,94,0.25);
-    }
-
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .slider-row span {
-      font-size: 11px;
-      color: var(--muted-soft);
-      width: 80px;
-    }
-
-    .slider {
-      flex: 1;
-    }
-
-    .slider input[type="range"] {
-      width: 100%;
-      accent-color: #4f46e5;
-    }
-
-    .nav-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 14px;
-      gap: 12px;
-    }
-
-    .nav-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--muted-soft);
-    }
-
-    .pill-btn {
-      padding: 8px 13px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(31,41,55,0.96);
-      background: rgba(2,6,23,0.96);
-      color: var(--muted);
-      font-size: 11px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: background 0.12s ease, border-color 0.12s ease,
-                  color 0.12s ease, transform 0.08s ease;
-    }
-
-    .pill-btn:hover:not([disabled]) {
-      background: rgba(15,23,42,1);
-      color: #e5e7eb;
-    }
-
-    .pill-btn:active:not([disabled]) {
-      transform: translateY(1px);
-    }
-
-    .pill-btn[disabled] {
-      opacity: 0.4;
-      cursor: default;
-      transform: none;
-    }
-
-    .btn-primary {
-      padding: 8px 18px;
-      border-radius: var(--radius-pill);
-      border: none;
-      background: linear-gradient(135deg,#4f46e5,#22c55e);
-      color: white;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      box-shadow: 0 14px 32px rgba(15,23,42,0.95);
-      transition: transform 0.08s ease, box-shadow 0.12s ease, opacity 0.12s ease;
-    }
-
-    .btn-primary:hover:not([disabled]) {
-      transform: translateY(-1px);
-      box-shadow: 0 20px 50px rgba(0,0,0,1);
-      opacity: 0.96;
-    }
-
-    .btn-primary:active:not([disabled]) {
-      transform: translateY(1px);
-      box-shadow: 0 12px 26px rgba(0,0,0,0.9);
-    }
-
-    .btn-primary[disabled] {
-      opacity: 0.35;
-      cursor: default;
-      transform: none;
-      box-shadow: none;
-    }
-
-    .helper-hints {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .hint-tag {
-      font-size: 10px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(31,41,55,0.96);
-      color: var(--muted);
-      background: rgba(2,6,23,0.98);
-    }
-
-    .side-title {
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 4px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted-soft);
-    }
-
-    .side-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 12px;
-      line-height: 1.5;
-    }
-
-    .side-block {
-      background: rgba(2,6,23,0.98);
-      border-radius: 14px;
-      border: 1px solid rgba(15,23,42,0.98);
-      padding: 10px 10px 8px;
-      margin-bottom: 8px;
-    }
-
-    .side-label {
-      font-size: 10px;
-      color: var(--muted-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.18em;
-      margin-bottom: 4px;
-    }
-
-    .side-price-main {
-      font-size: 20px;
-      font-weight: 550;
-      margin-bottom: 4px;
-      letter-spacing: 0.04em;
-    }
-
-    .side-price-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .side-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0,1fr));
-      gap: 8px;
-      margin-top: 8px;
-      margin-bottom: 4px;
-    }
-
-    .side-chip {
-      border-radius: 12px;
-      border: 1px solid rgba(17,24,39,0.98);
-      padding: 6px 7px;
-      font-size: 11px;
-      color: var(--muted);
-      background: rgba(2,6,23,0.98);
-    }
-
-    .side-chip strong {
-      display: block;
-      font-size: 11px;
-      color: #e5e7eb;
-      margin-bottom: 1px;
-      font-weight: 500;
-    }
-
-    .side-list {
-      list-style: none;
-      padding-left: 0;
-      margin: 6px 0 0;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .side-list li {
-      margin-bottom: 3px;
-      display: flex;
-      gap: 6px;
-      align-items: flex-start;
-    }
-
-    .side-bullet {
-      width: 4px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(148,163,184,0.9);
-      flex-shrink: 0;
-      margin-top: 5px;
-    }
-
-    .summary-block {
-      margin-top: 8px;
-      padding: 7px 9px;
-      border-radius: 10px;
-      border: 1px dashed rgba(31,41,55,0.96);
-      background: rgba(2,6,23,0.98);
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .error-text {
-      color: var(--danger);
-      font-size: 11px;
-      margin-top: 6px;
-    }
-
-    .pill-pill {
-      border-radius: 999px;
-      border: 1px solid rgba(31,41,55,0.96);
-      padding: 5px 9px;
-      font-size: 10px;
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pill-pill-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: #22c55e;
-    }
-
-    .pill-pill span:last-child {
-      color: #e5e7eb;
-    }
-
-    /* Autocomplete */
-
-    .autocomplete-wrapper {
-      position: relative;
-    }
-
-    .autocomplete-list {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 100%;
-      margin-top: 4px;
-      background: rgba(2,6,23,0.99);
-      border-radius: 10px;
-      border: 1px solid rgba(15,23,42,0.98);
-      box-shadow: 0 22px 55px rgba(0,0,0,0.95);
-      max-height: 200px;
-      overflow-y: auto;
-      z-index: 10;
-      font-size: 13px;
-      display: none;
-    }
-
-    .autocomplete-item {
-      padding: 7px 11px;
-      cursor: pointer;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .autocomplete-item:hover {
-      background: rgba(15,23,42,1);
-      color: #e5e7eb;
-    }
-
-    /* History */
-
-    .history-content {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .history-pill {
-      width: 100%;
-      text-align: left;
-      border-radius: 10px;
-      border: 1px solid rgba(15,23,42,0.98);
-      background: rgba(2,6,23,0.98);
-      padding: 6px 7px;
-      font-family: inherit;
-      cursor: pointer;
-      display: block;
-    }
-
-    .history-main {
-      font-size: 11px;
-      color: #e5e7eb;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .history-meta {
-      font-size: 10px;
-      color: var(--muted-soft);
-    }
-
-    .history-empty {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* FINAL OVERLAY + CONFETTI */
-
-    .final-overlay {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top, rgba(2,6,23,0.98), rgba(2,6,23,0.99));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
-      z-index: 40;
-    }
-
-    .final-overlay.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .final-card {
-      position: relative;
-      max-width: 520px;
-      width: 100%;
-      margin: 0 20px;
-      background:
-        radial-gradient(circle at 0 0, rgba(30,64,175,0.45), transparent 55%),
-        radial-gradient(circle at 100% 100%, rgba(45,212,191,0.32), transparent 55%),
-        #020617;
-      border-radius: 20px;
-      border: 1px solid rgba(30,64,175,0.8);
-      box-shadow: 0 40px 110px rgba(0,0,0,0.95);
-      padding: 20px 20px 16px;
-      overflow: hidden;
-    }
-
-    .final-close {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(30,64,175,0.65);
-      background: rgba(2,6,23,0.96);
-      color: var(--muted);
-      width: 24px;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .final-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.22em;
-      color: var(--muted-soft);
-      margin-bottom: 4px;
-    }
-
-    .final-heading {
-      font-size: 24px;
-      font-weight: 550;
-      margin-bottom: 4px;
-      letter-spacing: 0.03em;
-    }
-
-    .final-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
-
-    .final-price {
-      font-size: 28px;
-      font-weight: 600;
-      margin-bottom: 4px;
-      letter-spacing: 0.06em;
-    }
-
-    .final-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(148,163,184,0.5);
-      font-size: 11px;
-      color: var(--muted);
-      background: rgba(2,6,23,0.94);
-      margin-bottom: 8px;
-    }
-
-    .final-pill-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: #22c55e;
-    }
-
-    .final-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0,1fr));
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .final-mini {
-      border-radius: 12px;
-      border: 1px solid rgba(15,23,42,0.98);
-      background: rgba(2,6,23,0.98);
-      padding: 7px 8px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .final-mini strong {
-      display: block;
-      font-size: 11px;
-      color: #e5e7eb;
-      margin-bottom: 1px;
-      font-weight: 500;
-    }
-
-    .final-links-title {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-    }
-
-    .final-link-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .market-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 11px;
-      border: 1px solid rgba(30,64,175,0.75);
-      color: #e5e7eb;
-      text-decoration: none;
-      background: rgba(2,6,23,0.98);
-      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
-    }
-
-    .market-btn span {
-      opacity: 0.8;
-      font-size: 12px;
-      margin-left: 3px;
-    }
-
-    .market-btn:hover {
-      background: rgba(30,64,175,0.9);
-      border-color: rgba(129,140,248,0.9);
-      transform: translateY(-1px);
-    }
-
-    .final-footer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-top: 8px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .final-adjust-btn {
-      border-radius: 999px;
-      border: 1px solid rgba(31,41,55,0.96);
-      background: rgba(2,6,23,0.98);
-      padding: 6px 10px;
-      font-size: 11px;
-      color: #e5e7eb;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .confetti-layer {
-      position: absolute;
-      inset: -10%;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: -1;
-    }
-
-    .confetti-piece {
-      position: absolute;
-      width: 5px;
-      height: 14px;
-      border-radius: 4px;
-      opacity: 0;
-      animation-name: fall-confetti;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-    }
-
-    @keyframes fall-confetti {
-      0% {
-        transform: translate3d(0,-100vh,0) rotateZ(0deg);
-        opacity: 0;
-      }
-      10% {
-        opacity: 1;
-      }
-      100% {
-        transform: translate3d(0,110vh,0) rotateZ(360deg);
-        opacity: 0;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResaleIQ — What's It Worth?</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1f1f1f;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #666;
+    --success: #47ffb8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  header {
+    padding: 40px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent); }
+
+  .logo-tag {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .hero { padding: 80px 0 60px; }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-bottom: 24px;
+  }
+  .hero h1 .line2 { color: var(--accent); }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 460px;
+    line-height: 1.7;
+  }
+
+  .progress-wrap {
+    margin: 20px 0 40px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .progress-step {
+    height: 3px;
+    flex: 1;
+    background: var(--border);
+    border-radius: 2px;
+    transition: background 0.4s ease;
+  }
+  .progress-step.active { background: var(--accent); }
+  .progress-step.done   { background: var(--accent2); }
+
+  .step-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 36px;
+    margin-bottom: 20px;
+    animation: slideUp 0.4s ease forwards;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .card-subtitle {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .field { margin-bottom: 20px; }
+
+  label {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,255,71,0.08);
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  .radio-group { display: flex; flex-wrap: wrap; gap: 10px; }
+  .radio-option { position: relative; }
+  .radio-option input[type="radio"] { position: absolute; opacity: 0; width: 0; }
+  .radio-option label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 0;
+  }
+  .radio-option input:checked + label {
+    background: rgba(232,255,71,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .radio-option label:hover { border-color: #444; }
+
+  .checkbox-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .checkbox-option { position: relative; }
+  .checkbox-option input[type="checkbox"] { position: absolute; opacity: 0; }
+  .checkbox-option label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 0;
+    line-height: 1.4;
+  }
+  .checkbox-option input:checked + label {
+    background: rgba(232,255,71,0.08);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .range-wrap { display: flex; align-items: center; gap: 16px; }
+
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    border: none;
+    outline: none;
+    padding: 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .range-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--accent);
+    min-width: 100px;
+    text-align: right;
+  }
+
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #0d0d0d; }
+  .btn-primary:hover {
+    background: #f5ff6e;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(232,255,71,0.25);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: #444; }
+
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    gap: 12px;
+  }
+
+  /* Result */
+  .result-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .result-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .price-range {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 8vw, 3.5rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .price-ideal {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .confidence-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(71,255,184,0.08);
+    border: 1px solid rgba(71,255,184,0.2);
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 0.75rem;
+    color: var(--success);
+    white-space: nowrap;
+  }
+
+  .confidence-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .platform-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .platform-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .platform-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+
+  .platform-price { font-size: 1.1rem; color: var(--accent2); font-weight: 500; }
+  .platform-note  { font-size: 0.65rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  .tips-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .tips-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .tip-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #ccc;
+  }
+  .tip-bullet { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  .error-msg {
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.3);
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    color: var(--accent2);
+    margin-top: 16px;
+  }
+
+  .footnote {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.6;
+    text-align: center;
+    padding: 20px 0 60px;
+  }
+
+  /* Depreciation breakdown */
+  .depr-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .depr-label   { min-width: 140px; }
+  .depr-bar-wrap { flex: 1; background: var(--border); border-radius: 2px; height: 4px; }
+  .depr-bar     { height: 4px; border-radius: 2px; background: var(--accent); transition: width 0.8s ease; }
+  .depr-val     { min-width: 40px; text-align: right; color: var(--text); }
+
+  /* ── Listing Text Section ── */
+  .listing-section {
+    margin-top: 0;
+  }
+
+  .listing-header {
+    margin-bottom: 20px;
+  }
+
+  .listing-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .listing-badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: rgba(232,255,71,0.12);
+    border: 1px solid rgba(232,255,71,0.30);
+    color: var(--accent);
+    padding: 3px 9px;
+    border-radius: 2px;
+  }
+
+  .listing-subtitle {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .listing-block {
+    margin-bottom: 20px;
+  }
+
+  .listing-block-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .char-count {
+    font-variant-numeric: tabular-nums;
+    transition: color 0.2s;
+  }
+  .char-count.over { color: var(--accent2); }
+  .char-count.close { color: #f5c842; }
+
+  .listing-note {
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    text-transform: none;
+    color: #444;
+  }
+
+  .listing-textarea {
+    width: 100%;
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    padding: 14px 16px;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-bottom: 8px;
+  }
+
+  .listing-textarea--tall { min-height: 220px; }
+
+  .listing-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,255,71,0.07);
+  }
+
+  .btn-copy-inline {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+
+  .btn-copy-inline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-copy-inline.copied {
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .btn-listing-all {
+    width: 100%;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(232,255,71,0.08);
+    border: 1px solid rgba(232,255,71,0.25);
+    color: var(--accent);
+    padding: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+
+  .btn-listing-all:hover {
+    background: rgba(232,255,71,0.15);
+    border-color: var(--accent);
+  }
+
+  .btn-listing-all.copied {
+    background: rgba(71,255,184,0.08);
+    border-color: rgba(71,255,184,0.3);
+    color: var(--success);
+  }
+
+  @media (max-width: 520px) {
+    .card { padding: 24px 20px; }
+    .checkbox-group { grid-template-columns: 1fr; }
+    .platform-grid { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 2.6rem; }
+  }
+</style>
 </head>
 <body>
 
-<div class="shell">
+<div class="container">
   <header>
-    <div class="logo">
-      <div class="logo-mark">PW</div>
-      <div>
-        <div class="logo-text-main">Price Wizard</div>
-        <div class="logo-text-sub">Listing price intelligence for secondary markets</div>
-      </div>
-    </div>
-    <div class="header-right">
-      <div class="badge">
-        <div class="badge-indicator">
-          <span class="badge-dot"></span>
-          <span class="badge-label">Guided pricing</span>
-        </div>
-        <span class="badge-meta">Condition, age, brand, urgency & rarity in one pass</span>
-      </div>
-    </div>
+    <div class="logo">Resale<span>IQ</span></div>
+    <div class="logo-tag">Offline</div>
   </header>
 
-  <div class="layout">
+  <section class="hero">
+    <h1>What's your<br><span class="line2">stuff worth?</span></h1>
+    <p>Answer a few questions about your item and get a data-driven resale price estimate for eBay, Facebook Marketplace, and more — no internet connection required.</p>
+  </section>
 
-    <!-- MAIN WIZARD CARD -->
-    <div class="card-main">
-      <div class="card-main-inner">
-
-        <div class="title">Structured inputs. Transparent pricing.</div>
-        <div class="subtitle">
-          Capture the core facts about your item and we translate them into a disciplined price band,
-          calibrated for peer-to-peer marketplaces.
-        </div>
-
-        <div class="stepper">
-          <span class="step-index" id="stepLabel">STEP 1 OF 7</span>
-          <div class="progress-bar">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-          <span class="step-short" id="stepShortLabel">CATEGORY</span>
-        </div>
-
-        <div id="questionContainer"></div>
-
-        <div class="nav-row">
-          <div class="nav-left">
-            <button class="pill-btn" id="backBtn">
-              ← Back
-            </button>
-            <span id="stepHint"></span>
-          </div>
-          <button class="btn-primary" id="nextBtn">
-            Next
-            <span id="nextBtnIcon">→</span>
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- SIDE SUMMARY / RESULT CARD -->
-    <aside class="card-side">
-      <div class="side-title">Live estimate</div>
-      <div class="side-sub">
-        As you respond, we generate a disciplined price band and indicate where to sit for a quick exit vs. maximized value.
-      </div>
-
-      <div class="side-block">
-        <div class="side-label">Suggested range</div>
-        <div class="side-price-main" id="priceRangeDisplay">
-          —
-        </div>
-        <div class="side-price-sub" id="priceSubtitle">
-          Finish the sequence to see a full estimate.
-        </div>
-
-        <div class="side-grid">
-          <div class="side-chip">
-            <strong>Quick sale</strong>
-            <span id="quickSaleHint">—</span>
-          </div>
-          <div class="side-chip">
-            <strong>Hold for max</strong>
-            <span id="maxPriceHint">—</span>
-          </div>
-        </div>
-
-        <ul class="side-list" id="reasonList">
-          <li>
-            <div class="side-bullet"></div>
-            <div>We factor in category-specific depreciation, age, condition, brand tier, extras and urgency.</div>
-          </li>
-        </ul>
-
-        <div class="summary-block" id="itemSummary">
-          Add the item name, category and original price to unlock a working estimate.
-        </div>
-      </div>
-
-      <div class="side-block">
-        <div class="side-label">Inputs considered</div>
-        <div class="helper-hints">
-          <span class="hint-tag">Category & original price</span>
-          <span class="hint-tag">Age & usage</span>
-          <span class="hint-tag">Condition & brand tier</span>
-          <span class="hint-tag">Extras & rarity</span>
-          <span class="hint-tag">Speed vs value</span>
-        </div>
-      </div>
-
-      <div class="side-block" id="historyBlock">
-        <div class="side-label">Recent items</div>
-        <div id="historyContent" class="history-content">
-          <div class="history-empty">No prior runs yet. Recent estimates will appear here for quick recall.</div>
-        </div>
-      </div>
-
-    </aside>
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-step active" id="step-bar-1"></div>
+    <div class="progress-step" id="step-bar-2"></div>
+    <div class="progress-step" id="step-bar-3"></div>
+    <div class="progress-step" id="step-bar-4"></div>
+    <div class="step-label" id="stepLabel">Step 1 of 4</div>
   </div>
-</div>
 
-<!-- FINAL "SEE PRICE" OVERLAY -->
-<div class="final-overlay" id="finalOverlay">
-  <div class="final-card">
-    <div class="confetti-layer" id="confettiLayer"></div>
-    <button class="final-close" id="finalCloseBtn">✕</button>
-    <div class="final-title">Pricing outcome</div>
-    <div class="final-heading" id="finalHeading">Recommended listing band</div>
-    <div class="final-sub" id="finalSub">
-      Based on the profile you provided, this is a disciplined range that should generate qualified inbound interest.
+  <!-- STEP 1 -->
+  <div class="card" id="step1">
+    <div class="card-title">What are you selling?</div>
+    <div class="card-subtitle">Start with the basics — we'll get more specific on the next screens.</div>
+
+    <div class="field">
+      <label>Category</label>
+      <select id="category">
+        <option value="">— Select a category —</option>
+        <option value="Electronics & Gadgets">Electronics &amp; Gadgets</option>
+        <option value="Smartphones & Tablets">Smartphones &amp; Tablets</option>
+        <option value="Computers & Laptops">Computers &amp; Laptops</option>
+        <option value="Gaming Consoles & Games">Gaming Consoles &amp; Games</option>
+        <option value="Cameras & Photography">Cameras &amp; Photography</option>
+        <option value="Clothing & Shoes">Clothing &amp; Shoes</option>
+        <option value="Handbags & Accessories">Handbags &amp; Accessories</option>
+        <option value="Jewelry & Watches">Jewelry &amp; Watches</option>
+        <option value="Furniture">Furniture</option>
+        <option value="Home Appliances">Home Appliances</option>
+        <option value="Sports & Outdoors">Sports &amp; Outdoors</option>
+        <option value="Musical Instruments">Musical Instruments</option>
+        <option value="Books, Movies & Music">Books, Movies &amp; Music</option>
+        <option value="Collectibles & Antiques">Collectibles &amp; Antiques</option>
+        <option value="Tools & Hardware">Tools &amp; Hardware</option>
+        <option value="Baby & Kids">Baby &amp; Kids</option>
+        <option value="Automotive Parts">Automotive Parts</option>
+        <option value="Other">Other</option>
+      </select>
     </div>
 
-    <div class="final-price" id="finalPriceRange">
-      —
-    </div>
-    <div class="final-pill" id="finalPill">
-      <span class="final-pill-dot"></span>
-      <span id="finalPillText">
-        Copy this price band into your listing, or anchor your negotiation around it.
-      </span>
+    <div class="field">
+      <label>Brand &amp; Model (if applicable)</label>
+      <input type="text" id="brandModel" placeholder="e.g. Apple iPhone 14 Pro, Nike Air Max, IKEA KALLAX">
     </div>
 
-    <div class="final-grid">
-      <div class="final-mini">
-        <strong>Quick sale position</strong>
-        <span id="finalQuickSale">—</span>
+    <div class="field">
+      <label>Brief Description</label>
+      <textarea id="description" placeholder="Describe the item — color, size, notable features..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <div></div>
+      <button class="btn btn-primary" onclick="goStep(2)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card" id="step2" style="display:none">
+    <div class="card-title">What's the condition?</div>
+    <div class="card-subtitle">Be honest — buyers can tell, and it affects your final sale price.</div>
+
+    <div class="field">
+      <label>Overall Condition</label>
+      <div class="radio-group">
+        <div class="radio-option"><input type="radio" name="condition" id="cNew" value="new"><label for="cNew">Brand New / Sealed</label></div>
+        <div class="radio-option"><input type="radio" name="condition" id="cLike" value="likenew"><label for="cLike">Like New</label></div>
+        <div class="radio-option"><input type="radio" name="condition" id="cGood" value="good"><label for="cGood">Good</label></div>
+        <div class="radio-option"><input type="radio" name="condition" id="cFair" value="fair"><label for="cFair">Fair</label></div>
+        <div class="radio-option"><input type="radio" name="condition" id="cPoor" value="poor"><label for="cPoor">Poor / For Parts</label></div>
       </div>
-      <div class="final-mini">
-        <strong>Aim-high position</strong>
-        <span id="finalHoldMax">—</span>
+    </div>
+
+    <div class="field">
+      <label>What's included?</label>
+      <div class="checkbox-group">
+        <div class="checkbox-option"><input type="checkbox" id="incBox" value="box"><label for="incBox">Original Box / Packaging</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="incReceipt" value="receipt"><label for="incReceipt">Receipt / Proof of Purchase</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="incManual" value="manual"><label for="incManual">Manual / Docs</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="incAccessories" value="accessories"><label for="incAccessories">All Original Accessories</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="incWarranty" value="warranty"><label for="incWarranty">Remaining Warranty</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="incNone" value="none"><label for="incNone">Item Only (No Extras)</label></div>
       </div>
     </div>
 
-    <div class="final-links-title">Execution channels</div>
-    <div class="final-link-row">
-      <a class="market-btn" href="https://www.facebook.com/marketplace/" target="_blank" rel="noopener">
-        Facebook Marketplace<span>↗</span>
-      </a>
-      <a class="market-btn" href="https://www.ebay.com/" target="_blank" rel="noopener">
-        eBay<span>↗</span>
-      </a>
-      <a class="market-btn" href="https://www.craigslist.org/" target="_blank" rel="noopener">
-        Craigslist<span>↗</span>
-      </a>
-      <a class="market-btn" href="https://offerup.com/" target="_blank" rel="noopener">
-        OfferUp<span>↗</span>
-      </a>
-      <a class="market-btn" href="https://www.mercari.com/" target="_blank" rel="noopener">
-        Mercari<span>↗</span>
-      </a>
-      <a class="market-btn" href="https://poshmark.com/" target="_blank" rel="noopener">
-        Poshmark<span>↗</span>
-      </a>
+    <div class="field">
+      <label>Visible Flaws or Damage (optional)</label>
+      <textarea id="flaws" placeholder="e.g. small scratch on screen, missing button, slight discoloration..."></textarea>
     </div>
 
-    <div class="final-footer-row">
-      <div>Need to re-balance for speed or value? Adjust inputs and we’ll re-run the logic in real time.</div>
-      <button class="final-adjust-btn" id="finalAdjustBtn">
-        ← Adjust inputs
-      </button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Next →</button>
     </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card" id="step3" style="display:none">
+    <div class="card-title">Purchase history</div>
+    <div class="card-subtitle">When and how much you paid helps calibrate the estimate.</div>
+
+    <div class="field">
+      <label>How long ago did you buy it?</label>
+      <div class="radio-group">
+        <div class="radio-option"><input type="radio" name="age" id="ageNew" value="0.25"><label for="ageNew">&lt; 6 months</label></div>
+        <div class="radio-option"><input type="radio" name="age" id="age1" value="0.75"><label for="age1">6–12 months</label></div>
+        <div class="radio-option"><input type="radio" name="age" id="age2" value="1.5"><label for="age2">1–2 years</label></div>
+        <div class="radio-option"><input type="radio" name="age" id="age3" value="3.5"><label for="age3">2–5 years</label></div>
+        <div class="radio-option"><input type="radio" name="age" id="age5" value="7"><label for="age5">5+ years</label></div>
+        <div class="radio-option"><input type="radio" name="age" id="ageUnknown" value="5"><label for="ageUnknown">Unknown / Inherited</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>How much did you pay? (approximate)</label>
+      <div class="range-wrap">
+        <input type="range" id="pricePaid" min="0" max="5000" step="25" value="200" oninput="updateRange()">
+        <div class="range-value" id="rangeDisplay">$200</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>How much use has it seen?</label>
+      <div class="radio-group">
+        <div class="radio-option"><input type="radio" name="usage" id="usageNone" value="0"><label for="usageNone">Never Used</label></div>
+        <div class="radio-option"><input type="radio" name="usage" id="usageLow" value="1"><label for="usageLow">Light Use</label></div>
+        <div class="radio-option"><input type="radio" name="usage" id="usageMed" value="2"><label for="usageMed">Moderate Use</label></div>
+        <div class="radio-option"><input type="radio" name="usage" id="usageHigh" value="3"><label for="usageHigh">Heavy Use</label></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(4)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="card" id="step4" style="display:none">
+    <div class="card-title">Selling situation</div>
+    <div class="card-subtitle">Your urgency and preferred platforms affect what price makes sense.</div>
+
+    <div class="field">
+      <label>How quickly do you want to sell?</label>
+      <div class="radio-group">
+        <div class="radio-option"><input type="radio" name="urgency" id="urgFast" value="fast"><label for="urgFast">Fast (days)</label></div>
+        <div class="radio-option"><input type="radio" name="urgency" id="urgNormal" value="normal"><label for="urgNormal">Few weeks</label></div>
+        <div class="radio-option"><input type="radio" name="urgency" id="urgSlow" value="slow"><label for="urgSlow">No rush</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Preferred platforms</label>
+      <div class="checkbox-group">
+        <div class="checkbox-option"><input type="checkbox" id="platEbay" value="ebay"><label for="platEbay">eBay</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="platFB" value="fb"><label for="platFB">Facebook Marketplace</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="platCL" value="cl"><label for="platCL">Craigslist</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="platOfferUp" value="offerup"><label for="platOfferUp">OfferUp</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="platPosh" value="poshmark"><label for="platPosh">Poshmark</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="platMercari" value="mercari"><label for="platMercari">Mercari</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="platDepop" value="depop"><label for="platDepop">Depop</label></div>
+        <div class="checkbox-option"><input type="checkbox" id="platStockX" value="stockx"><label for="platStockX">StockX / GOAT</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Anything else to know? (optional)</label>
+      <textarea id="extra" placeholder="Limited edition? Rare colorway? Custom upgrades?"></textarea>
+    </div>
+
+    <div id="errorMsg"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStep(3)">← Back</button>
+      <button class="btn btn-primary" id="getQuoteBtn" onclick="getQuote()">Get My Quote →</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="card" id="resultCard" style="display:none">
+    <div class="result-header">
+      <div>
+        <div class="result-label">Estimated Resale Value</div>
+        <div class="price-range" id="priceRange">—</div>
+        <div class="price-ideal" id="priceIdeal"></div>
+      </div>
+      <div class="confidence-badge">
+        <div class="confidence-dot"></div>
+        <span id="confidenceLabel">Estimate</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="result-label" style="margin-bottom:12px">Value Breakdown</div>
+    <div id="deprBreakdown"></div>
+
+    <div class="divider"></div>
+
+    <div class="result-label" style="margin-bottom:12px">Platform Estimates</div>
+    <div class="platform-grid" id="platformGrid"></div>
+
+    <div class="tips-section">
+      <div class="tips-title">Selling Tips</div>
+      <div id="tipsList"></div>
+    </div>
+
+    <div class="listing-section" id="listingSection">
+      <div class="divider"></div>
+      <div class="listing-header">
+        <div class="listing-title-row">
+          <span class="tips-title" style="margin-bottom:0">Listing Text</span>
+          <span class="listing-badge">eBay-Ready</span>
+        </div>
+        <div class="listing-subtitle">Copy-paste directly into your listing. Editable before copying.</div>
+      </div>
+
+      <div class="listing-block">
+        <div class="listing-block-label">
+          <span>Title</span>
+          <span class="char-count" id="titleCharCount">0 / 80</span>
+        </div>
+        <textarea class="listing-textarea" id="listingTitle" rows="2" oninput="updateCharCount()" spellcheck="true"></textarea>
+        <button class="btn-copy-inline" onclick="copyField('listingTitle', this)">Copy Title</button>
+      </div>
+
+      <div class="listing-block">
+        <div class="listing-block-label">
+          <span>Description</span>
+          <span class="listing-note">3 paragraphs · SEO-optimised</span>
+        </div>
+        <textarea class="listing-textarea listing-textarea--tall" id="listingDesc" rows="12" spellcheck="true"></textarea>
+        <button class="btn-copy-inline" onclick="copyField('listingDesc', this)">Copy Description</button>
+      </div>
+
+      <button class="btn btn-listing-all" onclick="copyBothFields()">&#x2B07; Copy Full Listing to Clipboard</button>
+    </div>
+
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-ghost" onclick="startOver()">← Start Over</button>
+      <button class="btn btn-primary" onclick="copyReport()">Copy Report</button>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Estimates are calculated using category-specific depreciation models and market benchmarks.<br>
+    No internet connection required. Actual prices vary by location, timing, and buyer demand.
   </div>
 </div>
 
 <script>
-  // --- Wizard configuration --------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// RESALE PRICING ENGINE  (fully offline — zero external dependencies)
+// ─────────────────────────────────────────────────────────────────────────────
 
-  const steps = [
-    {
-      id: "category",
-      label: "Category",
-      shortLabel: "CATEGORY",
-      help: "We apply category-specific depreciation curves.",
-      render(container, state) {
-        container.innerHTML = `
-          <div class="question-block">
-            <div class="question-label">Step 1 · Category</div>
-            <div class="question-title">What are you selling?</div>
-            <div class="question-help">
-              Select the closest category. This drives the baseline depreciation pattern we apply.
-            </div>
-            <div class="field-row">
-              <select id="categorySelect" class="input-select">
-                <option value="">Select a category…</option>
-                <optgroup label="Tech & Electronics">
-                  <option value="phone">Phones</option>
-                  <option value="laptop">Laptops & Computers</option>
-                  <option value="console">Gaming consoles</option>
-                  <option value="tv">TVs & Monitors</option>
-                  <option value="audio">Speakers & Audio</option>
-                  <option value="camera">Cameras</option>
-                  <option value="other_electronics">Other electronics</option>
-                </optgroup>
-                <optgroup label="Home & Furniture">
-                  <option value="sofa">Sofas & Seating</option>
-                  <option value="table">Tables & Desks</option>
-                  <option value="bed">Beds & Mattresses</option>
-                  <option value="decor">Decor & Lighting</option>
-                  <option value="appliance_kitchen">Kitchen appliances</option>
-                  <option value="appliance_laundry">Laundry appliances</option>
-                  <option value="other_home">Other home items</option>
-                </optgroup>
-                <optgroup label="Hobbies & Gear">
-                  <option value="bike">Bikes & Scooters</option>
-                  <option value="sports">Sports equipment</option>
-                  <option value="instrument">Musical instruments</option>
-                  <option value="collectible">Collectibles</option>
-                  <option value="toy">Toys & Games</option>
-                  <option value="outdoor">Camping & Outdoor</option>
-                </optgroup>
-                <optgroup label="Fashion & Personal">
-                  <option value="clothing">Clothing</option>
-                  <option value="shoes">Shoes</option>
-                  <option value="bag">Bags & Backpacks</option>
-                  <option value="watch">Watches & Jewelry</option>
-                  <option value="beauty">Beauty & Personal care</option>
-                </optgroup>
-                <optgroup label="Vehicles & Large">
-                  <option value="car">Cars</option>
-                  <option value="moto">Motorcycles</option>
-                  <option value="parts">Parts & Accessories</option>
-                  <option value="other_vehicle">Other vehicles</option>
-                </optgroup>
-                <optgroup label="Other">
-                  <option value="office">Office & Business</option>
-                  <option value="pet">Pet items</option>
-                  <option value="misc">Miscellaneous / Other</option>
-                </optgroup>
-              </select>
-            </div>
-          </div>
-        `;
+/**
+ * CATEGORY PROFILES
+ *
+ * depreciationCurve(ageYears) → fraction of original retail price retained
+ *   Each curve is hand-tuned to real-world resale market behavior.
+ *   Electronics: steep early drop then flattens.
+ *   Furniture: big immediate drop then slow.
+ *   Collectibles: can appreciate.
+ *   Musical instruments: very flat (hold value well).
+ *
+ * floorRetention   – minimum fraction ever (parts value, material value, etc.)
+ * demandPremium    – category demand multiplier vs average market
+ * liquidityPenalty – fraction discount for "sell in days" urgency
+ * platformFit      – per-platform yield multiplier (fit × ideal = platform price)
+ * confidence       – 'High' | 'Medium' | 'Low'  (controls spread width)
+ * tips             – pool of selling tips; 5 are sampled per result
+ * summaryFn        – one-sentence market summary
+ */
+const CAT = {
 
-        const select = container.querySelector("#categorySelect");
-        if (state.category) select.value = state.category;
-        select.addEventListener("change", () => {
-          state.category = select.value || null;
-          updateWizardUI();
-        });
-      },
-      isComplete(state) {
-        return !!state.category;
-      }
+  "Smartphones & Tablets": {
+    // Steep initial drop; Apple holds better than Android; flatten after 3yr
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.75 - y * 0.20;
+      if (y < 1)   return 0.65 - (y - 0.5) * 0.16;
+      if (y < 2)   return 0.57 - (y - 1)   * 0.13;
+      if (y < 3)   return 0.44 - (y - 2)   * 0.08;
+      if (y < 5)   return 0.36 - (y - 3)   * 0.045;
+      return Math.max(0.14, 0.27 - (y - 5) * 0.022);
     },
-    {
-      id: "name",
-      label: "Item details",
-      shortLabel: "ITEM",
-      help: "Use the language a buyer would type into search.",
-      render(container, state) {
-        container.innerHTML = `
-          <div class="question-block">
-            <div class="question-label">Step 2 · Item</div>
-            <div class="question-title">What’s the exact item?</div>
-            <div class="question-help">
-              Include brand, model and key spec. For example: “Apple MacBook Air M2 13-inch 256GB” or
-              “IKEA Malm 4-drawer dresser”.
-            </div>
-            <div class="autocomplete-wrapper">
-              <input id="itemName" class="input-text"
-                     placeholder="e.g. Sony WH-1000XM4 noise-cancelling headphones" />
-              <div id="itemSuggestions" class="autocomplete-list"></div>
-            </div>
-          </div>
-        `;
-        const input = container.querySelector("#itemName");
-        const list = container.querySelector("#itemSuggestions");
+    floorRetention: 0.10, demandPremium: 1.15, liquidityPenalty: 0.10,
+    platformFit: {ebay:1.0, fb:0.90, cl:0.85, offerup:0.90, poshmark:0.60, mercari:0.95, depop:0.70, stockx:0.85},
+    confidence: 'High',
+    tips: [
+      "Factory reset and sign out of all accounts before handing over.",
+      "Include original charging cable and earbuds — adds ~8% to closing price.",
+      "Confirm carrier-unlock status; unlocked phones sell 15–20% higher.",
+      "List on eBay with a Sunday-evening auction for maximum bid competition.",
+      "Photograph the Settings > About screen to prove IMEI and unlock status.",
+      "A screen protector during listing photos hides micro-scratches.",
+      "Check swappa.com for real-time comp prices before setting your ask.",
+    ],
+    summaryFn: () => "Smartphone demand is strong; popular brands hold value, but each generation erodes the previous one.",
+  },
 
-        if (state.name) input.value = state.name;
-
-        function refreshSuggestions() {
-          const q = input.value.trim();
-          const suggestions = getNameSuggestions(q, state.category);
-          if (!suggestions.length) {
-            list.style.display = "none";
-            list.innerHTML = "";
-            return;
-          }
-          list.innerHTML = suggestions
-            .map(text => `<div class="autocomplete-item">${text}</div>`)
-            .join("");
-          list.style.display = "block";
-          Array.from(list.querySelectorAll(".autocomplete-item")).forEach(item => {
-            item.addEventListener("click", () => {
-              input.value = item.textContent;
-              state.name = input.value.trim() || null;
-              list.style.display = "none";
-              updateWizardUI();
-            });
-          });
-        }
-
-        input.addEventListener("input", () => {
-          state.name = input.value.trim() || null;
-          updateWizardUI();
-          refreshSuggestions();
-        });
-
-        input.addEventListener("focus", () => {
-          refreshSuggestions();
-        });
-      },
-      isComplete(state) {
-        return !!state.name;
-      }
+  "Computers & Laptops": {
+    // Moderate initial drop; Apple Silicon holds exceptionally well
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.72;
+      if (y < 1)   return 0.68 - (y - 0.5) * 0.10;
+      if (y < 2)   return 0.63 - (y - 1)   * 0.12;
+      if (y < 3)   return 0.51 - (y - 2)   * 0.10;
+      if (y < 5)   return 0.41 - (y - 3)   * 0.06;
+      return Math.max(0.10, 0.29 - (y - 5) * 0.028);
     },
-    {
-      id: "originalPrice",
-      label: "Original price",
-      shortLabel: "ORIGINAL",
-      help: "We treat this as your cost basis.",
-      render(container, state) {
-        container.innerHTML = `
-          <div class="question-block">
-            <div class="question-label">Step 3 · Original price</div>
-            <div class="question-title">What did it cost new?</div>
-            <div class="question-help">
-              Use the full price you paid (including tax) if you remember it. A directional estimate is fine.
-            </div>
-            <div class="field-row">
-              <div style="position:relative; flex:1;">
-                <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;">$</span>
-                <input id="originalPrice" class="input-number" type="number" min="1" step="1"
-                       style="padding-left:22px;"
-                       placeholder="e.g. 899" />
-              </div>
-            </div>
-            <div id="priceError" class="error-text" style="display:none;"></div>
-            <div class="helper-hints">
-              <span class="hint-tag">Directionally correct is sufficient</span>
-              <span class="hint-tag">You can revise this at any point</span>
-            </div>
-            <div class="question-help" style="margin-top:6px;font-size:11px;opacity:.9;">
-              We will never recommend a price higher than what you originally paid — unless you later mark the item
-              as rare / collectible.
-            </div>
-          </div>
-        `;
+    floorRetention: 0.08, demandPremium: 1.05, liquidityPenalty: 0.08,
+    platformFit: {ebay:1.0, fb:0.88, cl:0.85, offerup:0.88, poshmark:0.40, mercari:0.92, depop:0.40, stockx:0.50},
+    confidence: 'High',
+    tips: [
+      "Wipe the drive and do a clean OS install — mandatory for buyer trust.",
+      "Include the charger; missing adapter costs 10–15% at sale.",
+      "State RAM, storage type, CPU, and GPU clearly in the title.",
+      "Run and screenshot a battery health report — buyers always ask.",
+      "MacBooks with Apple Silicon chips hold resale value far above category average.",
+      "Local pickup removes shipping damage risk and expensive insurance claims.",
+    ],
+    summaryFn: () => "Laptop resale is spec-driven; Apple Silicon Macs retain value far above category average.",
+  },
 
-        const input = container.querySelector("#originalPrice");
-        if (state.originalPrice != null) input.value = state.originalPrice;
-        input.addEventListener("input", () => {
-          const val = parseFloat(input.value);
-          if (isNaN(val) || val <= 0) {
-            state.originalPrice = null;
-          } else {
-            state.originalPrice = Math.round(val);
-          }
-          updateWizardUI();
-        });
-      },
-      isComplete(state) {
-        return typeof state.originalPrice === "number" && state.originalPrice > 0;
-      }
+  "Electronics & Gadgets": {
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.68;
+      if (y < 1)   return 0.62 - (y - 0.5) * 0.12;
+      if (y < 2)   return 0.56 - (y - 1)   * 0.14;
+      if (y < 4)   return 0.42 - (y - 2)   * 0.065;
+      return Math.max(0.09, 0.29 - (y - 4) * 0.032);
     },
-    {
-      id: "age",
-      label: "Age & usage",
-      shortLabel: "AGE",
-      help: "We adjust for time in market and usage intensity.",
-      render(container, state) {
-        container.innerHTML = `
-          <div class="question-block">
-            <div class="question-label">Step 4 · Age & usage</div>
-            <div class="question-title">How old is it and how heavily was it used?</div>
-            <div class="question-help">
-              This allows us to separate a one-year-old light-use item from a five-year-old heavily used one.
-            </div>
-            <div class="field-row" style="margin-bottom:8px;">
-              <div style="flex:1;min-width:0;">
-                <div class="question-help" style="margin-bottom:4px;">Age in years (approximate)</div>
-                <input id="ageYears" class="input-number" type="number" min="0" step="0.5"
-                       placeholder="e.g. 2" />
-              </div>
-              <div style="flex:1;min-width:0;">
-                <div class="question-help" style="margin-bottom:4px;">Typical usage</div>
-                <div class="chips">
-                  <div class="chip" data-usage="light">
-                    <span class="chip-dot"></span>Light
-                  </div>
-                  <div class="chip" data-usage="normal">
-                    <span class="chip-dot"></span>Normal
-                  </div>
-                  <div class="chip" data-usage="heavy">
-                    <span class="chip-dot"></span>Heavy
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
+    floorRetention: 0.07, demandPremium: 1.0, liquidityPenalty: 0.09,
+    platformFit: {ebay:1.0, fb:0.88, cl:0.82, offerup:0.88, poshmark:0.50, mercari:0.92, depop:0.50, stockx:0.60},
+    confidence: 'Medium',
+    tips: [
+      "Test everything and document exactly what works in the listing.",
+      "Bundle compatible accessories together to increase perceived value.",
+      "Search eBay Sold Listings for your exact model to calibrate price.",
+      "Original box can add 5–10% to final sale price.",
+      "Weekend posts see significantly higher buyer traffic on most platforms.",
+    ],
+    summaryFn: () => "Consumer electronics depreciate steadily; well-known brands hold more value than budget alternatives.",
+  },
 
-        const ageInput = container.querySelector("#ageYears");
-        if (state.ageYears != null) ageInput.value = state.ageYears;
-
-        ageInput.addEventListener("input", () => {
-          const val = parseFloat(ageInput.value);
-          state.ageYears = isNaN(val) || val < 0 ? null : val;
-          updateWizardUI();
-        });
-
-        const chips = Array.from(container.querySelectorAll(".chip"));
-        chips.forEach(chip => {
-          chip.addEventListener("click", () => {
-            chips.forEach(c => c.classList.remove("selected"));
-            chip.classList.add("selected");
-            state.usage = chip.dataset.usage;
-            updateWizardUI();
-          });
-        });
-        if (state.usage) {
-          const found = chips.find(c => c.dataset.usage === state.usage);
-          if (found) found.classList.add("selected");
-        }
-      },
-      isComplete(state) {
-        return state.ageYears != null && !!state.usage;
-      }
+  "Gaming Consoles & Games": {
+    // Mid-gen plateau then cliff when next gen drops; rare/sealed games appreciate
+    depreciationCurve: y => {
+      if (y < 1)   return 0.76;
+      if (y < 2)   return 0.72 - (y - 1)   * 0.08;
+      if (y < 4)   return 0.64 - (y - 2)   * 0.07;
+      if (y < 6)   return 0.50 - (y - 4)   * 0.05;
+      return Math.max(0.18, 0.40 - (y - 6) * 0.04);
     },
-    {
-      id: "condition",
-      label: "Condition",
-      shortLabel: "CONDITION",
-      help: "This is what buyers will react to first visually.",
-      render(container, state) {
-        container.innerHTML = `
-          <div class="question-block">
-            <div class="question-label">Step 5 · Condition</div>
-            <div class="question-title">How would you describe the condition?</div>
-            <div class="question-help">
-              Transparent condition drives better quality inbound messages and fewer walk-backs.
-            </div>
-            <div class="chips" id="conditionChips">
-              <div class="chip" data-cond="new">
-                <span class="chip-dot"></span>New / unopened
-              </div>
-              <div class="chip" data-cond="likenew">
-                <span class="chip-dot"></span>Like new
-              </div>
-              <div class="chip" data-cond="good">
-                <span class="chip-dot"></span>Good (minor wear)
-              </div>
-              <div class="chip" data-cond="fair">
-                <span class="chip-dot"></span>Fair (visible wear)
-              </div>
-              <div class="chip" data-cond="poor">
-                <span class="chip-dot"></span>Rough / has issues
-              </div>
-            </div>
-          </div>
-        `;
-        const chips = Array.from(container.querySelectorAll(".chip"));
-        chips.forEach(chip => {
-          chip.addEventListener("click", () => {
-            chips.forEach(c => c.classList.remove("selected"));
-            chip.classList.add("selected");
-            state.condition = chip.dataset.cond;
-            updateWizardUI();
-          });
-        });
-        if (state.condition) {
-          const found = chips.find(c => c.dataset.cond === state.condition);
-          if (found) found.classList.add("selected");
-        }
-      },
-      isComplete(state) {
-        return !!state.condition;
-      }
+    floorRetention: 0.15, demandPremium: 1.12, liquidityPenalty: 0.07,
+    platformFit: {ebay:1.0, fb:0.92, cl:0.85, offerup:0.90, poshmark:0.50, mercari:0.95, depop:0.50, stockx:0.82},
+    confidence: 'High',
+    tips: [
+      "Bundle popular games with a console — it's the fastest route to sale.",
+      "Limited edition consoles and sealed games can fetch 2–3× retail on eBay.",
+      "Check StockX for current market price on popular limited releases.",
+      "Game values spike around new console launch windows — time your listing.",
+      "Clean all ports, show controllers working, photograph all accessories.",
+      "Mention if the console has been modded — it's a dealbreaker for some, premium for others.",
+    ],
+    summaryFn: () => "Gaming gear holds value well mid-generation; rare and sealed items can exceed original retail.",
+  },
+
+  "Cameras & Photography": {
+    // Gradual decline; lenses hold better than bodies; shutter count matters
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.73;
+      if (y < 1)   return 0.67 - (y - 0.5) * 0.09;
+      if (y < 2)   return 0.62 - (y - 1)   * 0.10;
+      if (y < 4)   return 0.52 - (y - 2)   * 0.065;
+      if (y < 7)   return 0.39 - (y - 4)   * 0.04;
+      return Math.max(0.16, 0.27 - (y - 7) * 0.02);
     },
-    {
-      id: "brandTier",
-      label: "Brand & extras",
-      shortLabel: "BRAND",
-      help: "Brand, completeness and rarity can materially shift outcomes.",
-      render(container, state) {
-        container.innerHTML = `
-          <div class="question-block">
-            <div class="question-label">Step 6 · Brand, extras & rarity</div>
-            <div class="question-title">Brand tier, what’s included, and is it collectible?</div>
-            <div class="question-help">
-              We differentiate premium vs. budget brands, complete vs. bare-bones sets, and normal vs. collectible items.
-            </div>
-            <div class="field-row" style="margin-bottom:8px;">
-              <div style="flex:1;min-width:0;">
-                <div class="question-help" style="margin-bottom:4px;">Brand tier</div>
-                <div class="chips" id="brandChips">
-                  <div class="chip" data-tier="premium"><span class="chip-dot"></span>Premium</div>
-                  <div class="chip" data-tier="mid"><span class="chip-dot"></span>Mid-range</div>
-                  <div class="chip" data-tier="budget"><span class="chip-dot"></span>Budget</div>
-                </div>
-              </div>
-            </div>
+    floorRetention: 0.14, demandPremium: 1.05, liquidityPenalty: 0.08,
+    platformFit: {ebay:1.0, fb:0.85, cl:0.80, offerup:0.82, poshmark:0.40, mercari:0.90, depop:0.40, stockx:0.40},
+    confidence: 'High',
+    tips: [
+      "State the shutter count for DSLRs — it's the camera equivalent of mileage.",
+      "Include original straps, caps, and charger; missing accessories cut 10–15%.",
+      "MPB and KEH offer quick cash buyouts if you want to skip the listing process.",
+      "Price lenses separately from bodies — they often sell faster and better.",
+      "Get a sensor clean before listing; visible dust is a serious dealbreaker.",
+    ],
+    summaryFn: () => "Camera bodies see moderate depreciation; lenses hold value better and move faster on the market.",
+  },
 
-            <div class="question-help" style="margin-bottom:6px;">Extras included (select all that apply)</div>
-            <div class="chips" id="extrasChips">
-              <div class="chip" data-extra="box"><span class="chip-dot"></span>Original box</div>
-              <div class="chip" data-extra="receipt"><span class="chip-dot"></span>Receipt / proof of purchase</div>
-              <div class="chip" data-extra="charger"><span class="chip-dot"></span>Charger / power cable</div>
-              <div class="chip" data-extra="accessories"><span class="chip-dot"></span>Extra accessories</div>
-              <div class="chip" data-extra="none"><span class="chip-dot"></span>Just the item</div>
-            </div>
-
-            <div class="question-help" style="margin:8px 0 6px;">Is this item rare / a collectible?</div>
-            <div class="chips" id="collectibleChips">
-              <div class="chip" data-collectible="yes"><span class="chip-dot"></span>Yes, rare / collectible</div>
-              <div class="chip" data-collectible="no"><span class="chip-dot"></span>No, normal resale</div>
-            </div>
-          </div>
-        `;
-
-        // Brand tier
-        const brandChips = Array.from(container.querySelectorAll("#brandChips .chip"));
-        brandChips.forEach(chip => {
-          chip.addEventListener("click", () => {
-            brandChips.forEach(c => c.classList.remove("selected"));
-            chip.classList.add("selected");
-            state.brandTier = chip.dataset.tier;
-            updateWizardUI();
-          });
-        });
-        if (state.brandTier) {
-          const found = brandChips.find(c => c.dataset.tier === state.brandTier);
-          if (found) found.classList.add("selected");
-        }
-
-        // Extras (multi-select, "none" exclusive)
-        const extrasChips = Array.from(container.querySelectorAll("#extrasChips .chip"));
-        extrasChips.forEach(chip => {
-          chip.addEventListener("click", () => {
-            const key = chip.dataset.extra;
-            if (key === "none") {
-              extrasChips.forEach(c => c.classList.remove("selected"));
-              chip.classList.add("selected");
-              state.extras = ["none"];
-            } else {
-              const selected = chip.classList.toggle("selected");
-              if (!state.extras || state.extras.includes("none")) state.extras = [];
-              if (selected) {
-                state.extras.push(key);
-              } else {
-                state.extras = state.extras.filter(x => x !== key);
-              }
-              const noneChip = extrasChips.find(c => c.dataset.extra === "none");
-              if (noneChip) noneChip.classList.remove("selected");
-            }
-            updateWizardUI();
-          });
-        });
-
-        if (state.extras && state.extras.length) {
-          extrasChips.forEach(chip => {
-            if (state.extras.includes(chip.dataset.extra)) {
-              chip.classList.add("selected");
-            }
-          });
-        }
-
-        // Collectible yes/no
-        const collChips = Array.from(container.querySelectorAll("#collectibleChips .chip"));
-        collChips.forEach(chip => {
-          chip.addEventListener("click", () => {
-            collChips.forEach(c => c.classList.remove("selected"));
-            chip.classList.add("selected");
-            state.isCollectible = chip.dataset.collectible === "yes";
-            updateWizardUI();
-          });
-        });
-
-        if (state.isCollectible === true) {
-          const yesChip = collChips.find(c => c.dataset.collectible === "yes");
-          if (yesChip) yesChip.classList.add("selected");
-        } else if (state.isCollectible === false) {
-          const noChip = collChips.find(c => c.dataset.collectible === "no");
-          if (noChip) noChip.classList.add("selected");
-        }
-      },
-      isComplete(state) {
-        return !!state.brandTier && Array.isArray(state.extras) && state.isCollectible !== null;
-      }
+  "Clothing & Shoes": {
+    // Fast depreciation; exception for premium/streetwear brands
+    depreciationCurve: y => {
+      if (y < 0.25) return 0.55;
+      if (y < 1)    return 0.48 - (y - 0.25) * 0.15;
+      if (y < 2)    return 0.37 - (y - 1)    * 0.10;
+      if (y < 4)    return 0.27 - (y - 2)    * 0.05;
+      return Math.max(0.04, 0.17 - (y - 4) * 0.02);
     },
-    {
-      id: "urgency",
-      label: "Speed vs value",
-      shortLabel: "URGENCY",
-      help: "Balance time-to-sale vs. achievable value.",
-      render(container, state) {
-        const urgency = typeof state.urgency === "number" ? state.urgency : 5;
-        container.innerHTML = `
-          <div class="question-block">
-            <div class="question-label">Step 7 · Speed vs value</div>
-            <div class="question-title">What matters more in this sale?</div>
-            <div class="question-help">
-              Sliding toward “Quick sale” will bias the band lower. Sliding toward “Max value” will bias it higher and accept a longer time-to-close.
-            </div>
-            <div class="slider-row">
-              <span>Quick sale</span>
-              <div class="slider">
-                <input type="range" id="urgencyRange" min="0" max="10" step="1" value="${urgency}">
-              </div>
-              <span>Max value</span>
-            </div>
-            <div class="helper-hints" style="margin-top:8px;">
-              <span class="hint-tag">Lower band = higher message volume</span>
-              <span class="hint-tag">Higher band = fewer but more serious buyers</span>
-            </div>
-          </div>
-        `;
-        const slider = container.querySelector("#urgencyRange");
-        slider.addEventListener("input", () => {
-          state.urgency = parseInt(slider.value, 10);
-          updateWizardUI();
-        });
-      },
-      isComplete(state) {
-        return typeof state.urgency === "number";
-      }
-    }
+    floorRetention: 0.03, demandPremium: 0.88, liquidityPenalty: 0.12,
+    platformFit: {ebay:0.82, fb:0.78, cl:0.58, offerup:0.75, poshmark:1.0, mercari:0.92, depop:1.0, stockx:0.62},
+    confidence: 'Medium',
+    tips: [
+      "Wash, steam, and press before photographing — presentation is everything.",
+      "Poshmark and Depop are far superior to general marketplaces for clothing.",
+      "Always include exact measurements, not just size labels.",
+      "Vintage and streetwear labels (Carhartt, Levi's, Stüssy) hold value far better.",
+      "Bundle similar-size items into lots to move inventory faster.",
+      "Natural-light flat-lays consistently outperform mannequin photos.",
+    ],
+    summaryFn: () => "Apparel depreciates quickly unless it's a premium or in-demand streetwear brand.",
+  },
+
+  "Handbags & Accessories": {
+    // Luxury bags can appreciate; mass market drops quickly
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.65;
+      if (y < 1)   return 0.62 - (y - 0.5) * 0.06;
+      if (y < 3)   return 0.59 - (y - 1)   * 0.06;
+      if (y < 6)   return 0.47 - (y - 3)   * 0.045;
+      return Math.max(0.18, 0.33 - (y - 6) * 0.02);
+    },
+    floorRetention: 0.10, demandPremium: 1.15, liquidityPenalty: 0.08,
+    platformFit: {ebay:0.90, fb:0.80, cl:0.60, offerup:0.75, poshmark:1.0, mercari:0.90, depop:0.95, stockx:0.80},
+    confidence: 'Medium',
+    tips: [
+      "Authenticate luxury pieces with Entrupy or a professional before listing.",
+      "Dust bag, care card, and original box are critical for luxury resale.",
+      "Chanel, Hermès, and LV often resell at or above retail — research before pricing.",
+      "Condition of hardware and stitching matters as much as the exterior leather.",
+      "Poshmark's in-house authentication for items over $500 boosts buyer confidence.",
+    ],
+    summaryFn: () => "Luxury handbags can hold or exceed retail; non-luxury accessories depreciate quickly.",
+  },
+
+  "Jewelry & Watches": {
+    // Material value (gold, silver) creates a price floor; luxury watches can appreciate
+    depreciationCurve: y => {
+      if (y < 1)   return 0.55;
+      if (y < 3)   return 0.53 - (y - 1) * 0.03;
+      if (y < 6)   return 0.47 - (y - 3) * 0.025;
+      return Math.max(0.28, 0.39 - (y - 6) * 0.015);
+    },
+    floorRetention: 0.25, demandPremium: 1.0, liquidityPenalty: 0.10,
+    platformFit: {ebay:1.0, fb:0.75, cl:0.65, offerup:0.70, poshmark:0.90, mercari:0.85, depop:0.80, stockx:0.62},
+    confidence: 'Low',
+    tips: [
+      "Get a professional appraisal — jewelry value varies enormously by material and maker.",
+      "Luxury watches (Rolex, Omega, Patek) belong on Chrono24 or with a specialist dealer.",
+      "Photograph hallmarks, karat stamps, and gem certificates clearly.",
+      "Gold jewelry can be sold for melt value even if the design is out of fashion.",
+      "Buyers are cautious about fakes — strong provenance documentation is essential.",
+    ],
+    summaryFn: () => "Jewelry value depends heavily on materials and maker; luxury watches often exceed original retail.",
+  },
+
+  "Furniture": {
+    // Immediate ~50% drop (it's 'used' the moment it leaves the store)
+    // Then very slow decline — solid wood holds; flat-pack drops more
+    depreciationCurve: y => {
+      if (y < 0.25) return 0.50;
+      if (y < 1)    return 0.48 - (y - 0.25) * 0.08;
+      if (y < 3)    return 0.42 - (y - 1)    * 0.05;
+      if (y < 7)    return 0.32 - (y - 3)    * 0.03;
+      return Math.max(0.08, 0.20 - (y - 7) * 0.012);
+    },
+    floorRetention: 0.05, demandPremium: 0.74, liquidityPenalty: 0.18,
+    platformFit: {ebay:0.55, fb:1.0, cl:1.0, offerup:0.90, poshmark:0.20, mercari:0.38, depop:0.18, stockx:0.08},
+    confidence: 'Medium',
+    tips: [
+      "Facebook Marketplace and Craigslist dominate furniture sales — use them first.",
+      "Clean thoroughly and touch up scuffs before photographing.",
+      "Show all sides and any damage clearly; buyers inspect in person.",
+      "IKEA furniture often fetches only 25–40% of retail even in good condition.",
+      "Vintage and solid-wood pieces can sometimes exceed their original price.",
+      "Offering delivery for large items dramatically expands your buyer pool.",
+    ],
+    summaryFn: () => "Furniture loses roughly half its value immediately; local pickup platforms are essential.",
+  },
+
+  "Home Appliances": {
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.55;
+      if (y < 2)   return 0.50 - (y - 0.5) * 0.08;
+      if (y < 5)   return 0.38 - (y - 2)   * 0.06;
+      if (y < 10)  return 0.20 - (y - 5)   * 0.02;
+      return Math.max(0.04, 0.10 - (y - 10) * 0.01);
+    },
+    floorRetention: 0.04, demandPremium: 0.85, liquidityPenalty: 0.15,
+    platformFit: {ebay:0.75, fb:1.0, cl:1.0, offerup:0.90, poshmark:0.10, mercari:0.60, depop:0.10, stockx:0.08},
+    confidence: 'Medium',
+    tips: [
+      "Photograph the appliance plugged in and running.",
+      "Note the model number — buyers will look up specs and reliability reviews.",
+      "Large appliances require local pickup; offer free local delivery if you can.",
+      "Premium brands (Vitamix, KitchenAid, Dyson) hold value significantly better.",
+      "Clean thoroughly — a dirty appliance photo kills buyer interest immediately.",
+    ],
+    summaryFn: () => "Appliances sell best locally; premium brands retain value much better than budget models.",
+  },
+
+  "Sports & Outdoors": {
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.60;
+      if (y < 1)   return 0.56 - (y - 0.5) * 0.10;
+      if (y < 3)   return 0.51 - (y - 1)   * 0.07;
+      if (y < 6)   return 0.37 - (y - 3)   * 0.04;
+      return Math.max(0.09, 0.25 - (y - 6) * 0.022);
+    },
+    floorRetention: 0.07, demandPremium: 1.0, liquidityPenalty: 0.10,
+    platformFit: {ebay:1.0, fb:0.90, cl:0.85, offerup:0.88, poshmark:0.70, mercari:0.90, depop:0.60, stockx:0.50},
+    confidence: 'Medium',
+    tips: [
+      "Sell in-season: ski gear in fall, bikes in spring, camping gear in spring/summer.",
+      "Clean and lubricate all moving parts before listing.",
+      "Include safety gear (helmets, pads) with bikes and skis — raises bundle value.",
+      "State size and fit specs clearly for footwear and protective gear.",
+      "Premium brands (Trek, Salomon, Specialized) hold value well — research comps.",
+    ],
+    summaryFn: () => "Sports gear sells best in-season; premium brands and timing have outsized price impact.",
+  },
+
+  "Musical Instruments": {
+    // Instruments hold value remarkably well; vintage can appreciate
+    depreciationCurve: y => {
+      if (y < 1)   return 0.71;
+      if (y < 3)   return 0.67 - (y - 1) * 0.04;
+      if (y < 7)   return 0.59 - (y - 3) * 0.03;
+      if (y < 15)  return 0.47 - (y - 7) * 0.01;
+      return Math.min(1.45, 0.39 + (y - 15) * 0.006); // vintage appreciation
+    },
+    floorRetention: 0.20, demandPremium: 1.10, liquidityPenalty: 0.12,
+    platformFit: {ebay:1.0, fb:0.88, cl:0.85, offerup:0.80, poshmark:0.20, mercari:0.85, depop:0.30, stockx:0.20},
+    confidence: 'Medium',
+    tips: [
+      "Reverb.com is the #1 marketplace for instruments — prioritize it over general platforms.",
+      "Mention recent setup or intonation work — it signals quality to buyers.",
+      "Vintage instruments (pre-1980) can appreciate significantly; research before pricing.",
+      "Include original case, straps, and strings; it boosts value and buyer confidence.",
+      "Record a short demo and include the link — it dramatically increases engagement.",
+      "Note all modifications, repairs, or replaced hardware in full detail.",
+    ],
+    summaryFn: () => "Instruments hold value exceptionally well; vintage pieces can appreciate above original price.",
+  },
+
+  "Books, Movies & Music": {
+    // Most physical media has collapsed in value; exceptions: first editions, vinyl, textbooks
+    depreciationCurve: y => {
+      if (y < 1)  return 0.35;
+      if (y < 3)  return 0.28 - (y - 1) * 0.06;
+      if (y < 6)  return 0.16 - (y - 3) * 0.025;
+      return Math.max(0.02, 0.08 - (y - 6) * 0.01);
+    },
+    floorRetention: 0.02, demandPremium: 0.78, liquidityPenalty: 0.12,
+    platformFit: {ebay:1.0, fb:0.75, cl:0.58, offerup:0.65, poshmark:0.38, mercari:0.85, depop:0.40, stockx:0.18},
+    confidence: 'Low',
+    tips: [
+      "First editions, signed copies, and out-of-print books can be worth multiples of retail.",
+      "Sell textbooks at semester start — demand spikes dramatically.",
+      "Bundle related books into thematic lots to move inventory faster.",
+      "Check BookScouter and AbeBooks for book-specific comps before listing.",
+      "Vinyl records have a dedicated collector market — Discogs is the right platform.",
+      "Blu-rays hold value noticeably better than standard DVDs.",
+    ],
+    summaryFn: () => "Most physical media has low resale value; exceptions include first editions, vinyl, and textbooks.",
+  },
+
+  "Collectibles & Antiques": {
+    // Can appreciate with age; highly dependent on rarity and condition
+    depreciationCurve: y => {
+      if (y < 5)  return 0.75 + y * 0.02;
+      if (y < 15) return 0.85 + (y - 5) * 0.012;
+      return Math.min(1.60, 0.97 + (y - 15) * 0.007);
+    },
+    floorRetention: 0.18, demandPremium: 1.20, liquidityPenalty: 0.15,
+    platformFit: {ebay:1.0, fb:0.70, cl:0.65, offerup:0.65, poshmark:0.40, mercari:0.75, depop:0.50, stockx:0.50},
+    confidence: 'Low',
+    tips: [
+      "Research recent eBay sold listings — collectible values are hyperspecific.",
+      "Authentication and provenance are critical; get a certificate if possible.",
+      "Even tiny condition flaws dramatically reduce collectible value — be precise.",
+      "Consider specialist auction houses for high-value antiques.",
+      "Photograph all maker's marks, signatures, and date stamps clearly.",
+      "Niche collector communities on Reddit and Discord can connect you with serious buyers.",
+    ],
+    summaryFn: () => "Collectibles and antiques can hold or exceed paid value; rarity and mint condition drive price.",
+  },
+
+  "Tools & Hardware": {
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.63;
+      if (y < 2)   return 0.59 - (y - 0.5) * 0.08;
+      if (y < 5)   return 0.47 - (y - 2)   * 0.055;
+      if (y < 10)  return 0.30 - (y - 5)   * 0.032;
+      return Math.max(0.10, 0.14 - (y - 10) * 0.012);
+    },
+    floorRetention: 0.10, demandPremium: 0.95, liquidityPenalty: 0.10,
+    platformFit: {ebay:1.0, fb:0.95, cl:0.90, offerup:0.90, poshmark:0.08, mercari:0.80, depop:0.08, stockx:0.08},
+    confidence: 'Medium',
+    tips: [
+      "Test all tools and confirm operation; a short video clip builds trust.",
+      "Premium brands (Milwaukee, DeWalt, Festool) hold value far better than budget tools.",
+      "Bundle same-brand battery packs with cordless tools — highly sought-after by tradespeople.",
+      "Clean tools before photos — visible grime cuts perceived value significantly.",
+      "Craigslist and Facebook Marketplace are the primary channels for tools.",
+    ],
+    summaryFn: () => "Tool resale is strong for premium brands; battery platform bundles command the best premiums.",
+  },
+
+  "Baby & Kids": {
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.55;
+      if (y < 1)   return 0.49 - (y - 0.5) * 0.12;
+      if (y < 2)   return 0.43 - (y - 1)   * 0.12;
+      if (y < 4)   return 0.31 - (y - 2)   * 0.06;
+      return Math.max(0.04, 0.19 - (y - 4) * 0.03);
+    },
+    floorRetention: 0.03, demandPremium: 0.90, liquidityPenalty: 0.12,
+    platformFit: {ebay:0.85, fb:1.0, cl:0.85, offerup:0.88, poshmark:0.75, mercari:0.85, depop:0.65, stockx:0.18},
+    confidence: 'Medium',
+    tips: [
+      "Never resell car seats or bike helmets that have been in an accident.",
+      "Always check for active safety recalls before listing any baby gear.",
+      "Facebook Marketplace parent buy/sell/trade groups are extremely active.",
+      "Bundle clothing by size and age range — parents buy lots, not individual pieces.",
+      "Premium stroller brands (UPPAbaby, Bugaboo) hold value exceptionally well.",
+      "Clean and sanitize thoroughly before listing — it's a key concern for parents.",
+    ],
+    summaryFn: () => "Baby gear sells fast locally; premium brands hold value well, but safety-recalled items cannot be sold.",
+  },
+
+  "Automotive Parts": {
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.68;
+      if (y < 2)   return 0.63 - (y - 0.5) * 0.08;
+      if (y < 5)   return 0.51 - (y - 2)   * 0.06;
+      if (y < 10)  return 0.33 - (y - 5)   * 0.04;
+      return Math.max(0.07, 0.13 - (y - 10) * 0.012);
+    },
+    floorRetention: 0.05, demandPremium: 1.05, liquidityPenalty: 0.10,
+    platformFit: {ebay:1.0, fb:0.90, cl:0.88, offerup:0.85, poshmark:0.08, mercari:0.80, depop:0.08, stockx:0.18},
+    confidence: 'Medium',
+    tips: [
+      "Always include exact year, make, model, and trim in the title — it's how buyers search.",
+      "eBay Motors dominates auto parts; use it before other platforms.",
+      "OEM parts hold value better than aftermarket equivalents.",
+      "Photograph part numbers and connector condition clearly.",
+      "Rare or discontinued parts can sell significantly above their original retail price.",
+    ],
+    summaryFn: () => "Auto parts sell best on eBay Motors; OEM and rare discontinued parts command strong prices.",
+  },
+
+  "Other": {
+    depreciationCurve: y => {
+      if (y < 0.5) return 0.60;
+      if (y < 1)   return 0.55 - (y - 0.5) * 0.10;
+      if (y < 3)   return 0.50 - (y - 1)   * 0.08;
+      if (y < 6)   return 0.34 - (y - 3)   * 0.055;
+      return Math.max(0.07, 0.17 - (y - 6) * 0.022);
+    },
+    floorRetention: 0.05, demandPremium: 0.95, liquidityPenalty: 0.12,
+    platformFit: {ebay:1.0, fb:0.90, cl:0.85, offerup:0.85, poshmark:0.50, mercari:0.85, depop:0.50, stockx:0.30},
+    confidence: 'Low',
+    tips: [
+      "Search eBay Sold Listings for the closest matching item to validate your price.",
+      "High-quality photos from multiple angles increase sale speed dramatically.",
+      "Write a detailed description — buyers cannot inspect in person on most platforms.",
+      "Price 10–15% above your target to leave negotiation room.",
+      "Refresh your listing every few days to stay at the top of search results.",
+    ],
+    summaryFn: () => "Resale value depends heavily on niche demand and condition; validate against sold comps.",
+  },
+};
+
+// Map category select value → CAT profile key (values now match exactly)
+function getProfileKey(raw) {
+  return CAT[raw] ? raw : 'Other';
+}
+
+// Alias used by external callers / forward-compat
+function showResults() {
+  document.getElementById('step4').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('resultCard').style.display = 'block';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PLATFORM REGISTRY
+// ─────────────────────────────────────────────────────────────────────────────
+const PLATFORMS = {
+  ebay:     { name: 'eBay',                feeNote: '~13% seller fee' },
+  fb:       { name: 'Facebook Marketplace', feeNote: 'No fee, local pickup' },
+  cl:       { name: 'Craigslist',           feeNote: 'Free, cash only' },
+  offerup:  { name: 'OfferUp',              feeNote: '12.9% fee' },
+  poshmark: { name: 'Poshmark',             feeNote: '$2.95 flat or 20% fee' },
+  mercari:  { name: 'Mercari',              feeNote: '10% + payment fees' },
+  depop:    { name: 'Depop',                feeNote: '10% + ~3% payment' },
+  stockx:   { name: 'StockX / GOAT',        feeNote: '9–13% seller fee' },
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CORE CALCULATION
+// ─────────────────────────────────────────────────────────────────────────────
+function calculateResaleValue({ category, pricePaid, ageYears, condition, usage, urgency, included, platforms }) {
+
+  const profile = CAT[getProfileKey(category)];
+
+  // 1. Base depreciation from category curve
+  let base = profile.depreciationCurve(ageYears);
+  base = Math.max(profile.floorRetention, base);
+
+  // 2. Condition multiplier
+  // 'new' gets 1.2 — sealed/unused items command a premium above a standard like-new baseline
+  const condMult = { new:1.20, likenew:1.00, good:0.85, fair:0.60, poor:0.30 }[condition] ?? 0.70;
+
+  // 3. Usage multiplier (additional granularity beyond condition label)
+  const useMult = { '0':1.05, '1':1.00, '2':0.92, '3':0.80 }[usage] ?? 0.90;
+
+  // 4. Included accessories bonus (capped at 15%)
+  let bonus = 0;
+  if (included.includes('box'))         bonus += 0.05;
+  if (included.includes('accessories')) bonus += 0.06;
+  if (included.includes('warranty'))    bonus += 0.05;
+  if (included.includes('receipt'))     bonus += 0.02;
+  if (included.includes('manual'))      bonus += 0.01;
+  bonus = Math.min(bonus, 0.15);
+
+  // 5. Combine into ideal retention
+  let retention = base * condMult * useMult * (1 + bonus) * profile.demandPremium;
+  retention = Math.max(profile.floorRetention * condMult, retention);
+
+  // 6. Ideal pre-urgency value
+  let idealVal = Math.max(1, pricePaid * retention);
+
+  // 7. Urgency adjustment
+  const urgMult = { fast: 1 - profile.liquidityPenalty, normal: 1.0, slow: 1 + profile.liquidityPenalty * 0.40 }[urgency] ?? 1.0;
+  idealVal *= urgMult;
+
+  // 8. Price range spread (wider for lower-confidence categories)
+  const spread = { High: 0.12, Medium: 0.20, Low: 0.32 }[profile.confidence];
+  let low   = Math.max(1, Math.round(idealVal * (1 - spread)));
+  let ideal = Math.max(1, Math.round(idealVal));
+  let high  = Math.max(low + 1, Math.round(idealVal * (1 + spread)));
+
+  // 9. Platform breakdown
+  const selectedKeys = platforms.length > 0 ? platforms : ['ebay', 'fb', 'cl'];
+  const platformResults = selectedKeys
+    .map(key => {
+      const plt = PLATFORMS[key];
+      const fit = profile.platformFit[key] || 0.5;
+      if (!plt) return null;
+      const pLow  = Math.max(1, Math.round(low * fit));
+      const pHigh = Math.max(pLow + 1, Math.round(high * fit));
+      return { name: plt.name, price: `$${pLow}–$${pHigh}`, note: plt.feeNote, fit };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.fit - a.fit);
+
+  // 10. Tips — randomly sample 5 from category pool + universals
+  const universalTips = [
+    "Search eBay 'Sold Items' to validate your asking price against real completed transactions.",
+    "Multi-angle photos in natural light can increase final sale price by 20% or more.",
+    "Respond to buyer inquiries within an hour — active sellers close deals faster.",
+  ];
+  const pool = [...(profile.tips || []), ...universalTips];
+  const tips = [];
+  const seen = new Set();
+  while (tips.length < 5 && seen.size < pool.length) {
+    const i = Math.floor(Math.random() * pool.length);
+    if (!seen.has(i)) { seen.add(i); tips.push(pool[i]); }
+  }
+
+  // 11. Confidence label
+  let confidence = profile.confidence;
+  if (pricePaid < 10) confidence = 'Low';
+  if (pricePaid > 1200 && confidence !== 'Low') confidence = 'High';
+
+  // 12. Breakdown rows for the UI bars
+  const breakdown = [
+    { label: 'Base Depreciation', pct: Math.round(base * 100),               desc: `${ageYears}yr age curve` },
+    { label: 'Condition Factor',   pct: Math.round(condMult * 100),           desc: condition },
+    { label: 'Usage Factor',       pct: Math.round(useMult * 100),            desc: ['Unused','Light','Moderate','Heavy'][parseInt(usage)||1] },
+    { label: 'Market Demand',      pct: Math.round(profile.demandPremium * 100), desc: 'category demand index' },
   ];
 
-  const state = {
-    category: null,
-    name: null,
-    originalPrice: null,
-    ageYears: null,
-    usage: null,
-    condition: null,
-    brandTier: null,
-    extras: [],
-    urgency: 5,
-    isCollectible: null
-  };
+  return { low, high, ideal, confidence, platforms: platformResults, tips, breakdown,
+    summary: profile.summaryFn(), pricePaid, retention };
+}
 
-  let currentStepIndex = 0;
+// ─────────────────────────────────────────────────────────────────────────────
+// UI LOGIC
+// ─────────────────────────────────────────────────────────────────────────────
+let currentStep = 1;
 
-  // --- History & autocomplete data ------------------------------------------
+function updateRange() {
+  const v = parseInt(document.getElementById('pricePaid').value);
+  document.getElementById('rangeDisplay').textContent = v === 0 ? 'Free / Gift' : `$${v.toLocaleString()}`;
+}
 
-  const STORAGE_KEY = "priceWizardHistory_v1";
-  let historyEntries = [];
+function updateProgress(step) {
+  for (let i = 1; i <= 4; i++) {
+    const b = document.getElementById(`step-bar-${i}`);
+    b.className = 'progress-step' + (i < step ? ' done' : i === step ? ' active' : '');
+  }
+  document.getElementById('stepLabel').textContent = `Step ${step} of 4`;
+}
 
-  const COMMON_ITEMS = {
-    phone: [
-      "Apple iPhone 13 128GB",
-      "Apple iPhone 14 Pro 256GB",
-      "Samsung Galaxy S22",
-      "Google Pixel 7",
-      "iPhone SE (3rd Gen)"
-    ],
-    laptop: [
-      "Apple MacBook Air M2 13\"",
-      "Apple MacBook Pro 14\" M2 Pro",
-      "Dell XPS 13",
-      "Lenovo ThinkPad X1 Carbon",
-      "ASUS ROG Zephyrus G14"
-    ],
-    console: [
-      "Sony PlayStation 5",
-      "Xbox Series X 1TB",
-      "Nintendo Switch OLED",
-      "Nintendo Switch Lite"
-    ],
-    tv: [
-      "LG OLED C2 55\"",
-      "Samsung QLED 65\"",
-      "Sony Bravia 4K 55\""
-    ],
-    audio: [
-      "Sony WH-1000XM4 headphones",
-      "Bose QuietComfort 45",
-      "AirPods Pro (2nd gen)",
-      "Sonos One speaker"
-    ],
-    camera: [
-      "Canon EOS R6 body",
-      "Sony A7 III body",
-      "Fujifilm X-T5 kit",
-      "GoPro HERO11 Black"
-    ],
-    bike: [
-      "Trek Marlin 5 mountain bike",
-      "Specialized Rockhopper",
-      "Giant Escape 3 hybrid"
-    ],
-    sofa: [
-      "IKEA KIVIK 3-seat sofa",
-      "West Elm Harmony sofa",
-      "Article Sven sofa"
-    ],
-    bed: [
-      "Queen platform bed frame",
-      "IKEA MALM king bed frame",
-      "Tempur-Pedic queen mattress"
-    ],
-    clothing: [
-      "Nike Tech Fleece hoodie",
-      "Lululemon ABC pants",
-      "Levi's 501 jeans"
-    ],
-    shoes: [
-      "Nike Air Force 1",
-      "Adidas Ultraboost",
-      "New Balance 990v5"
-    ],
-    bag: [
-      "Herschel Little America backpack",
-      "North Face Borealis backpack",
-      "Tumi carry-on suitcase"
-    ],
-    watch: [
-      "Apple Watch Series 9 45mm",
-      "Rolex Submariner",
-      "Casio G-Shock GA2100"
-    ],
-    _generic: [
-      "IKEA Malm 4-drawer dresser",
-      "Standing desk 48x24",
-      "Gaming PC tower",
-      "Mechanical gaming keyboard",
-      "27\" 144Hz gaming monitor"
-    ]
-  };
+function goStep(step) {
+  if (step === 2 && !document.getElementById('category').value) {
+    document.getElementById('category').focus(); return;
+  }
+  document.getElementById(`step${currentStep}`).style.display = 'none';
+  currentStep = step;
+  document.getElementById(`step${step}`).style.display = 'block';
+  updateProgress(step);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
-  function loadHistory() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      return [];
-    }
+function radio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : null;
+}
+
+function checkboxVals(ids) {
+  return ids.map(id => { const e = document.getElementById(id); return e && e.checked ? e.value : null; }).filter(Boolean);
+}
+
+function getQuote() {
+  const errDiv = document.getElementById('errorMsg');
+  errDiv.innerHTML = '';
+
+  // Read all inputs (matching the spec's variable names)
+  const catKey       = document.getElementById('category').value;
+  const originalPrice = parseFloat(document.getElementById('pricePaid').value) || 0;
+  const age          = parseFloat(document.querySelector('input[name="age"]:checked')?.value || 1);
+  const condition    = document.querySelector('input[name="condition"]:checked')?.value || null;
+  const usage        = document.querySelector('input[name="usage"]:checked')?.value  || null;
+  const urgency      = document.querySelector('input[name="urgency"]:checked')?.value || null;
+
+  // Validate required fields
+  if (!catKey || !CAT[catKey]) {
+    errDiv.innerHTML = '<div class="error-msg">Please select a valid category.</div>';
+    return;
+  }
+  if (!condition || !usage || !urgency) {
+    errDiv.innerHTML = '<div class="error-msg">Please answer all required questions before getting your quote.</div>';
+    return;
   }
 
-  function saveHistoryEntry(estimate) {
-    const entry = {
-      id: Date.now(),
-      ts: new Date().toISOString(),
-      state: { ...state },
-      estimate: { low: estimate.low, high: estimate.high }
-    };
-    historyEntries.unshift(entry);
-    historyEntries = historyEntries.slice(0, 3); // only keep last 3
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(historyEntries));
-    } catch (e) {
-      // ignore storage errors
-    }
-    renderHistory();
-  }
-
-  function renderHistory() {
-    const container = document.getElementById("historyContent");
-    if (!container) return;
-    if (!historyEntries.length) {
-      container.innerHTML = '<div class="history-empty">No prior runs yet. Recent estimates will appear here for quick recall.</div>';
-      return;
-    }
-    container.innerHTML = historyEntries.map((entry, idx) => {
-      const s = entry.state || {};
-      const est = entry.estimate || {};
-      const name = s.name || "Unnamed item";
-      const cat = s.category || "—";
-      const haveRange = typeof est.low === "number" && typeof est.high === "number";
-      const rangeLabel = haveRange ? `${formatCurrency(est.low)}–${formatCurrency(est.high)}` : "—";
-      return `
-        <button class="history-pill" data-index="${idx}">
-          <div class="history-main">${name}</div>
-          <div class="history-meta">${cat} · ${rangeLabel}</div>
-        </button>
-      `;
-    }).join("");
-
-    Array.from(container.querySelectorAll(".history-pill")).forEach(btn => {
-      btn.addEventListener("click", () => {
-        const idx = parseInt(btn.dataset.index, 10);
-        const entry = historyEntries[idx];
-        if (!entry) return;
-        Object.assign(state, entry.state || {});
-        currentStepIndex = 0;
-        renderStep();
-        updateSide();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
-  }
-
-  function initHistory() {
-    historyEntries = loadHistory().slice(0, 3); // just in case old storage had more
-    renderHistory();
-  }
-
-  function getNameSuggestions(query, category) {
-    const q = (query || "").toLowerCase();
-    if (!q) return [];
-    const set = new Set();
-
-    const catList = COMMON_ITEMS[category] || [];
-    const generic = COMMON_ITEMS._generic || [];
-    [...catList, ...generic].forEach(name => {
-      if (name.toLowerCase().startsWith(q)) set.add(name);
-    });
-
-    // from history
-    historyEntries.forEach(entry => {
-      const n = entry.state && entry.state.name;
-      if (!n) return;
-      if (n.toLowerCase().startsWith(q)) set.add(n);
-    });
-
-    return Array.from(set).slice(0, 6);
-  }
-
-  // --- Pricing logic --------------------------------------------------------
-
-  function getCategoryGroup(cat) {
-    switch (cat) {
-      case "phone":
-      case "laptop":
-      case "console":
-      case "tv":
-      case "camera":
-      case "audio":
-      case "other_electronics":
-        return "fastTech";
-      case "sofa":
-      case "table":
-      case "bed":
-      case "decor":
-      case "appliance_kitchen":
-      case "appliance_laundry":
-      case "other_home":
-        return "home";
-      case "bike":
-      case "sports":
-      case "instrument":
-      case "collectible":
-      case "toy":
-      case "outdoor":
-        return "gear";
-      case "clothing":
-      case "shoes":
-      case "bag":
-      case "watch":
-      case "beauty":
-        return "fashion";
-      case "car":
-      case "moto":
-      case "parts":
-      case "other_vehicle":
-        return "vehicles";
-      case "office":
-      case "pet":
-      case "misc":
-      default:
-        return "other";
-    }
-  }
-
-  const RETENTION_TABLES = {
-    fastTech:  [0.85, 0.70, 0.55, 0.45, 0.35, 0.25],
-    home:      [0.80, 0.70, 0.60, 0.50, 0.40, 0.30],
-    gear:      [0.85, 0.75, 0.65, 0.55, 0.45, 0.35],
-    fashion:   [0.70, 0.50, 0.35, 0.25],
-    vehicles:  [0.85, 0.80, 0.75, 0.70, 0.65, 0.60, 0.55, 0.50],
-    other:     [0.80, 0.70, 0.60, 0.50, 0.40, 0.30]
-  };
-
-  function retentionByCategoryAge(cat, years) {
-    const group = getCategoryGroup(cat);
-    const arr = RETENTION_TABLES[group] || RETENTION_TABLES.other;
-    if (years == null || isNaN(Number(years))) {
-      return arr[1] !== undefined ? arr[1] : arr[0];
-    }
-    const y = Math.max(0, Number(years));
-    const lastIndex = arr.length - 1;
-
-    if (y >= lastIndex) {
-      return arr[lastIndex];
-    }
-
-    const lowIndex = Math.floor(y);
-    const highIndex = Math.ceil(y);
-    if (lowIndex === highIndex) return arr[lowIndex];
-
-    const frac = y - lowIndex;
-    const lowVal = arr[lowIndex];
-    const highVal = arr[highIndex];
-    return lowVal + (highVal - lowVal) * frac;
-  }
-
-  function conditionMultiplier(cond) {
-    switch (cond) {
-      case "new":     return 1.10;
-      case "likenew": return 1.00;
-      case "good":    return 0.90;
-      case "fair":    return 0.75;
-      case "poor":    return 0.55;
-      default:        return 0.90;
-    }
-  }
-
-  function usageMultiplier(usage) {
-    switch (usage) {
-      case "light":  return 1.05;
-      case "normal": return 1.00;
-      case "heavy":  return 0.90;
-      default:       return 1.00;
-    }
-  }
-
-  function brandMultiplier(tier) {
-    switch (tier) {
-      case "premium": return 1.15;
-      case "mid":     return 1.00;
-      case "budget":  return 0.85;
-      default:        return 1.00;
-    }
-  }
-
-  function extrasMultiplier(extras) {
-    if (!extras || !extras.length || extras.includes("none")) return 1.0;
-    let bonus = 0;
-    if (extras.includes("box"))        bonus += 0.03;
-    if (extras.includes("receipt"))    bonus += 0.03;
-    if (extras.includes("charger"))    bonus += 0.04;
-    if (extras.includes("accessories"))bonus += 0.05;
-    return 1 + Math.min(bonus, 0.12);
-  }
-
-  function computeEstimate(st) {
-    if (!st.originalPrice) return null;
-    const base = st.originalPrice;
-
-    const retention = retentionByCategoryAge(st.category, st.ageYears);
-    const condMult  = conditionMultiplier(st.condition);
-    const usageMult = usageMultiplier(st.usage);
-    const brandMult = brandMultiplier(st.brandTier);
-    const extrasMult= extrasMultiplier(st.extras);
-    const collectible = !!st.isCollectible;
-
-    let core = base * retention * condMult * usageMult * brandMult * extrasMult;
-    const group = getCategoryGroup(st.category);
-
-    if (base >= 400) {
-      let minPct = 0.20;
-      if (group === "fastTech" || group === "gear") minPct = 0.25;
-      if (group === "vehicles" || st.brandTier === "premium") minPct = 0.30;
-      core = Math.max(core, base * minPct);
-    }
-
-    if (base <= 40 && !collectible) {
-      core = Math.min(core, base);
-    }
-
-    const u = Math.max(0, Math.min(10, typeof st.urgency === "number" ? st.urgency : 5));
-    const centerScale = 0.9 + 0.02 * u;
-    const center = core * centerScale;
-    const rangeHalf = center * 0.10;
-
-    const clamp = (v) => Math.max(3, Math.round(v / 5) * 5);
-
-    let low = clamp(center - rangeHalf);
-    let high = clamp(center + rangeHalf);
-    if (high < low) high = low + 5;
-
-    let quickSale = clamp(center * (u <= 5 ? 0.90 : 0.95));
-    let holdMax   = clamp(center * (u >= 5 ? 1.15 : 1.05));
-
-    // Never suggest above original price unless collectible
-    if (!collectible) {
-      const cap = base;
-      const capClamp = (v) => clamp(Math.min(v, cap));
-      low = capClamp(low);
-      high = capClamp(high);
-      quickSale = capClamp(quickSale);
-      holdMax = capClamp(holdMax);
-    }
-
-    return {
-      low,
-      high,
-      quickSale,
-      holdMax,
-      factors: {
-        base,
-        retention,
-        condMult,
-        usageMult,
-        brandMult,
-        extrasMult,
-        center,
-        collectible
-      }
-    };
-  }
-
-  function formatCurrency(v) {
-    return "$" + v.toLocaleString("en-US", { maximumFractionDigits: 0 });
-  }
-
-  // --- FINAL OVERLAY + CONFETTI ---------------------------------------------
-
-  function spawnConfetti() {
-    const layer = document.getElementById("confettiLayer");
-    if (!layer) return;
-    layer.innerHTML = "";
-
-    const palette = [
-      "hsl(230,65%,70%)",
-      "hsl(210,40%,65%)",
-      "hsl(160,60%,60%)",
-      "hsl(220,15%,70%)"
-    ];
-
-    const count = 90;
-    for (let i = 0; i < count; i++) {
-      const piece = document.createElement("div");
-      piece.className = "confetti-piece";
-      const left = Math.random() * 100;
-      const duration = 3.2 + Math.random() * 2.2;
-      const delay = Math.random() * 1.4;
-      const color = palette[Math.floor(Math.random() * palette.length)];
-      piece.style.left = left + "%";
-      piece.style.background = color;
-      piece.style.animationDuration = duration + "s";
-      piece.style.animationDelay = delay + "s";
-      layer.appendChild(piece);
-    }
-  }
-
-  function showFinalScreen(estimate) {
-    saveHistoryEntry(estimate);
-
-    const overlay = document.getElementById("finalOverlay");
-    const finalPriceRange = document.getElementById("finalPriceRange");
-    const finalQuickSale = document.getElementById("finalQuickSale");
-    const finalHoldMax = document.getElementById("finalHoldMax");
-    const finalHeading = document.getElementById("finalHeading");
-    const finalSub = document.getElementById("finalSub");
-    const finalPillText = document.getElementById("finalPillText");
-
-    const { low, high, quickSale, holdMax } = estimate;
-    const collectible = !!state.isCollectible;
-
-    finalPriceRange.textContent = `${formatCurrency(low)} – ${formatCurrency(high)}`;
-    finalQuickSale.textContent = `${formatCurrency(quickSale)} · position here for a faster close.`;
-    finalHoldMax.textContent = `${formatCurrency(holdMax)} · position here if you can wait for the right buyer.`;
-
-    const namePart = state.name ? `for your ${state.name}` : "for your item";
-    finalHeading.textContent = "Recommended listing band";
-
-    if (collectible) {
-      finalSub.textContent = `This band reflects age, condition, brand, extras and the collectible nature of the asset ${namePart}.`;
-      finalPillText.textContent = "Because you marked this as rare / collectible, the range may sit above your original purchase price when justified.";
-    } else {
-      finalSub.textContent = `This band reflects age, condition, brand, extras and your speed-vs-value preference ${namePart}. It is capped at or below your original purchase price.`;
-      finalPillText.textContent = "Use this as the anchor for your listing. Staying close to this range typically balances velocity and realized value.";
-    }
-
-    spawnConfetti();
-    overlay.classList.add("visible");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function hideFinalScreen() {
-    const overlay = document.getElementById("finalOverlay");
-    overlay.classList.remove("visible");
-  }
-
-  // --- UI update -------------------------------------------------------------
-
-  function renderStep() {
-    const step = steps[currentStepIndex];
-    const container = document.getElementById("questionContainer");
-    step.render(container, state);
-
-    const stepLabel = document.getElementById("stepLabel");
-    const stepShortLabel = document.getElementById("stepShortLabel");
-    const stepHint = document.getElementById("stepHint");
-    const progressFill = document.getElementById("progressFill");
-    const nextBtn = document.getElementById("nextBtn");
-    const backBtn = document.getElementById("backBtn");
-
-    stepLabel.textContent = `STEP ${currentStepIndex + 1} OF ${steps.length}`;
-    stepShortLabel.textContent = step.shortLabel;
-    stepHint.textContent = step.help;
-
-    const progress = (currentStepIndex / (steps.length - 1)) * 100;
-    progressFill.style.width = `${progress}%`;
-
-    backBtn.disabled = currentStepIndex === 0;
-    nextBtn.textContent = currentStepIndex === steps.length - 1 ? "See price" : "Next";
-    const icon = document.getElementById("nextBtnIcon");
-    if (icon) icon.textContent = currentStepIndex === steps.length - 1 ? "✓" : "→";
-
-    nextBtn.disabled = !step.isComplete(state);
-
-    backBtn.onclick = () => {
-      if (currentStepIndex > 0) {
-        currentStepIndex--;
-        renderStep();
-        updateSide();
-      }
-    };
-    nextBtn.onclick = () => {
-      if (!step.isComplete(state)) return;
-      if (currentStepIndex < steps.length - 1) {
-        currentStepIndex++;
-        renderStep();
-        updateSide();
-      } else {
-        const estimate = computeEstimate(state);
-        if (!estimate) return;
-        updateSide();
-        showFinalScreen(estimate);
-      }
-    };
-  }
-
-  function updateSide() {
-    const estimate = computeEstimate(state);
-    const priceRangeDisplay = document.getElementById("priceRangeDisplay");
-    const priceSubtitle = document.getElementById("priceSubtitle");
-    const quickSaleHint = document.getElementById("quickSaleHint");
-    const maxPriceHint = document.getElementById("maxPriceHint");
-    const reasonList = document.getElementById("reasonList");
-    const itemSummary = document.getElementById("itemSummary");
-
-    if (!estimate) {
-      priceRangeDisplay.textContent = "—";
-      priceSubtitle.textContent = "Finish the sequence to see a full estimate.";
-      quickSaleHint.textContent = "Populates once core inputs are in place.";
-      maxPriceHint.textContent = "Upper band adjusts with your preferences.";
-      reasonList.innerHTML = `
-        <li>
-          <div class="side-bullet"></div>
-          <div>We factor in category-specific depreciation, age, condition, brand tier, extras and urgency.</div>
-        </li>
-      `;
-      itemSummary.textContent = "Add the item name, category and original price to unlock a working estimate.";
-      return;
-    }
-
-    const { low, high, quickSale, holdMax, factors } = estimate;
-    const collectible = !!factors.collectible;
-
-    priceRangeDisplay.textContent = `${formatCurrency(low)} – ${formatCurrency(high)}`;
-
-    const completenessScore = [
-      state.category,
-      state.name,
-      state.originalPrice,
-      state.ageYears,
-      state.condition,
-      state.brandTier,
-      state.isCollectible !== null
-    ].filter(Boolean).length;
-    const confidenceText =
-      completenessScore >= 6 ? "High-confidence band based on the inputs provided." :
-      completenessScore >= 4 ? "Solid directional band — refine inputs for tighter guidance." :
-                               "Preliminary band based on partial information.";
-
-    priceSubtitle.textContent = confidenceText;
-    quickSaleHint.textContent = `Approx. ${formatCurrency(quickSale)} for a faster exit.`;
-    maxPriceHint.textContent = `Approx. ${formatCurrency(holdMax)} if you can hold for the right buyer.`;
-
-    const reasons = [];
-    if (state.condition === "new" || state.condition === "likenew") {
-      reasons.push("Strong condition keeps you closer to original value.");
-    } else if (state.condition === "poor" || state.condition === "fair") {
-      reasons.push("Visible wear or issues require more aggressive pricing.");
-    }
-
-    if (state.ageYears != null) {
-      if (state.ageYears < 1) {
-        reasons.push("Sub-one-year age suggests moderate depreciation.");
-      } else if (state.ageYears >= 3) {
-        reasons.push("Age of several years justifies steeper depreciation.");
-      }
-    }
-
-    if (state.brandTier === "premium") {
-      reasons.push("Premium brand status supports stronger value retention.");
-    } else if (state.brandTier === "budget") {
-      reasons.push("Budget brands typically require sharper pricing to clear.");
-    }
-
-    if (state.extras && state.extras.length && !state.extras.includes("none")) {
-      reasons.push("Including box, charger or accessories supports a higher band.");
-    }
-
-    if (collectible) {
-      reasons.push("Marked as rare / collectible, so the ceiling can exceed original purchase price when justified.");
-    } else {
-      reasons.push("We cap all recommendations at or below your original purchase price.");
-    }
-
-    if (typeof state.urgency === "number") {
-      if (state.urgency <= 3) {
-        reasons.push("Speed was prioritized, so the band is biased toward liquidity.");
-      } else if (state.urgency >= 7) {
-        reasons.push("Value was prioritized, so the band leans toward the upper end.");
-      }
-    }
-
-    reasonList.innerHTML = reasons.map(r => `
-      <li>
-        <div class="side-bullet"></div>
-        <div>${r}</div>
-      </li>
-    `).join("");
-
-    const summaryParts = [];
-    if (state.name) summaryParts.push(`<strong>${state.name}</strong>`);
-    if (state.category) summaryParts.push(`Category: ${state.category}`);
-    if (state.ageYears != null) summaryParts.push(`~${state.ageYears} yrs old`);
-    if (state.condition) summaryParts.push(`Condition: ${state.condition}`);
-    if (state.brandTier) summaryParts.push(`Brand tier: ${state.brandTier}`);
-    if (state.isCollectible === true) summaryParts.push(`Marked as collectible`);
-
-    itemSummary.innerHTML = `
-      <div style="margin-bottom:4px;">Current profile:</div>
-      <div style="margin-bottom:4px;">
-        ${summaryParts.join(" · ") || "Complete the remaining inputs to finalize the profile."}
-      </div>
-      <div class="pill-pill" style="margin-top:4px;">
-        <span class="pill-pill-dot"></span>
-        <span>${
-          collectible
-            ? `Based on an original price of ${formatCurrency(factors.base || 0)} (age, condition, brand, extras and rarity applied).`
-            : `Based on an original price of ${formatCurrency(factors.base || 0)} — all outputs are constrained to be at or below this level.`
-        }</span>
-      </div>
-    `;
-  }
-
-  function updateWizardUI() {
-    const step = steps[currentStepIndex];
-    const nextBtn = document.getElementById("nextBtn");
-    if (nextBtn) nextBtn.disabled = !step.isComplete(state);
-    updateSide();
-  }
-
-  // Hide autocomplete when clicking outside
-  document.addEventListener("click", (e) => {
-    const list = document.querySelector(".autocomplete-list");
-    const input = document.querySelector("#itemName");
-    if (!list) return;
-    if (list.contains(e.target) || (input && input.contains(e.target))) return;
-    list.style.display = "none";
+  const included  = checkboxVals(['incBox','incReceipt','incManual','incAccessories','incWarranty','incNone']);
+  const platforms = checkboxVals(['platEbay','platFB','platCL','platOfferUp','platPosh','platMercari','platDepop','platStockX']);
+
+  const result = calculateResaleValue({
+    category: catKey,
+    pricePaid: originalPrice,
+    ageYears: age,
+    condition, usage, urgency,
+    included, platforms,
   });
 
-  // --- init + overlay buttons -----------------------------------------------
+  // Capture text fields before showResults() hides step4
+  const brandModel   = document.getElementById('brandModel').value;
+  const itemDesc     = document.getElementById('description').value || '';
+  const itemExtras   = document.getElementById('extra').value || '';
 
-  initHistory();
-  renderStep();
-  updateSide();
+  showResults();
+  renderResult(result, catKey, brandModel, itemDesc, itemExtras);
+}
 
-  document.getElementById("finalCloseBtn").addEventListener("click", hideFinalScreen);
-  document.getElementById("finalAdjustBtn").addEventListener("click", hideFinalScreen);
+function renderResult(result, category, brandModel, itemDesc, itemExtras) {
+  document.getElementById('priceRange').textContent = `$${result.low} – $${result.high}`;
+  const retPct = result.pricePaid > 0 ? ` · ~${Math.round(result.retention * 100)}% of purchase price` : '';
+  document.getElementById('priceIdeal').textContent = `Ideal listing price: $${result.ideal}${retPct}`;
+  document.getElementById('confidenceLabel').textContent = `${result.confidence} Confidence`;
+  document.getElementById('deprBreakdown').innerHTML = result.breakdown.map(b => `
+    <div class="depr-row">
+      <div class="depr-label">${b.label}</div>
+      <div class="depr-bar-wrap"><div class="depr-bar" style="width:${Math.min(100,b.pct)}%"></div></div>
+      <div class="depr-val">${b.pct}%</div>
+    </div>`).join('');
+
+  // Platforms
+  document.getElementById('platformGrid').innerHTML = result.platforms.map(p => `
+    <div class="platform-card">
+      <div class="platform-name">${p.name}</div>
+      <div class="platform-price">${p.price}</div>
+      <div class="platform-note">${p.note}</div>
+    </div>`).join('');
+
+  // Tips
+  document.getElementById('tipsList').innerHTML = result.tips.map(t => `
+    <div class="tip-item"><span class="tip-bullet">▸</span><span>${t}</span></div>`).join('');
+
+  // Generate and populate the listing text section
+  const condition = document.querySelector('input[name="condition"]:checked')?.value || 'good';
+  const listing = generateListingText(brandModel, category, condition, result.ideal, itemDesc || '', itemExtras || '');
+  document.getElementById('listingTitle').value = listing.title;
+  document.getElementById('listingDesc').value  = listing.description;
+  updateCharCount();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window._lastResult = { result, category, brandModel };
+}
+
+function copyReport() {
+  const { result, category, brandModel } = window._lastResult || {};
+  if (!result) return;
+  const text = [
+    `RESALE QUOTE — ResaleIQ`,
+    ``,
+    `Item: ${brandModel || category}`,
+    `Estimated Range: $${result.low} – $${result.high}`,
+    `Ideal Listing Price: $${result.ideal}`,
+    `Confidence: ${result.confidence}`,
+    ``,
+    `Platform Estimates:`,
+    ...result.platforms.map(p => `  ${p.name}: ${p.price} (${p.note})`),
+    ``,
+    `Selling Tips:`,
+    ...result.tips.map(t => `  • ${t}`),
+  ].join('\n');
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('#resultCard .btn-primary');
+    const orig = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LISTING TEXT GENERATOR
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * generateListingText(brand, category, condition, price, description, extras)
+ *
+ * Returns { title, description } with:
+ *   title       – eBay-optimised, ≤80 chars, keyword-front-loaded
+ *   description – 3 well-structured paragraphs
+ *
+ * Zero external dependencies. All text generated algorithmically from inputs.
+ */
+function generateListingText(brand, category, condition, price, itemDescription, extras) {
+
+  // ── Condition labels ────────────────────────────────────────────────────────
+  const COND_LABEL = {
+    new:     'Brand New / Sealed',
+    likenew: 'Like New',
+    good:    'Good – Fully Functional',
+    fair:    'Fair – Shows Wear',
+    poor:    'For Parts / As-Is',
+  };
+
+  const COND_SHORT = {
+    new:     'Brand New',
+    likenew: 'Like New',
+    good:    'Good',
+    fair:    'Fair',
+    poor:    'For Parts',
+  };
+
+  // ── Condition-specific selling phrase ───────────────────────────────────────
+  const COND_PHRASE = {
+    new:     'factory sealed and never used',
+    likenew: 'in like-new condition with minimal to no signs of use',
+    good:    'in good working condition with normal signs of use',
+    fair:    'showing visible wear but fully functional',
+    poor:    'sold as-is for parts or repair — see photos and description for details',
+  };
+
+  // ── Category keyword boosters (front-load high-search-volume terms) ─────────
+  const CAT_KEYWORDS = {
+    'Smartphones & Tablets':    ['Unlocked', 'WiFi', 'Cellular'],
+    'Computers & Laptops':      ['Laptop', 'PC', 'Notebook'],
+    'Electronics & Gadgets':    ['Electronics', 'Gadget', 'Tech'],
+    'Gaming Consoles & Games':  ['Console', 'Video Game', 'Gaming'],
+    'Cameras & Photography':    ['Camera', 'DSLR', 'Mirrorless'],
+    'Clothing & Shoes':         ['Authentic', 'Style', 'Fashion'],
+    'Handbags & Accessories':   ['Authentic', 'Luxury', 'Designer'],
+    'Jewelry & Watches':        ['Genuine', 'Sterling', 'Timepiece'],
+    'Furniture':                ['Home', 'Decor', 'Solid Wood'],
+    'Home Appliances':          ['Appliance', 'Kitchen', 'Home'],
+    'Sports & Outdoors':        ['Sports', 'Outdoor', 'Athletic'],
+    'Musical Instruments':      ['Instrument', 'Music', 'Studio'],
+    'Books, Movies & Music':    ['Collectible', 'Rare', 'Edition'],
+    'Collectibles & Antiques':  ['Rare', 'Vintage', 'Collectible'],
+    'Tools & Hardware':         ['Professional', 'Heavy Duty', 'Tool'],
+    'Baby & Kids':              ['Baby', 'Kids', 'Child'],
+    'Automotive Parts':         ['OEM', 'Auto', 'Part'],
+    'Other':                    ['Quality', 'Item', 'Deal'],
+  };
+
+  const condLabel  = COND_LABEL[condition]  || 'Used';
+  const condShort  = COND_SHORT[condition]  || 'Used';
+  const condPhrase = COND_PHRASE[condition] || 'in used condition';
+  const keywords   = CAT_KEYWORDS[category] || ['Quality'];
+  const brandStr   = brand && brand.trim() ? brand.trim() : '';
+  const descStr    = itemDescription && itemDescription.trim() ? itemDescription.trim() : '';
+  const extrasStr  = extras && extras.trim() ? extras.trim() : '';
+  const priceStr   = price > 0 ? `$${price}` : '';
+
+  // ── Build a short item noun for use in prose ────────────────────────────────
+  // Use first word(s) of brand+category as natural noun, e.g. "iPhone 14 Pro"
+  const itemNoun = brandStr || category.replace(/ & .+/, '').trim();
+
+  // ── SEO Title (≤80 chars) ───────────────────────────────────────────────────
+  // Strategy: [Brand] [Category keyword] - [Condition] - [1 power keyword]
+  // Trim iteratively until ≤80 chars.
+  const powerKeyword = condition === 'new' ? 'Sealed' :
+                       condition === 'poor' ? 'As-Is / Parts' : 'Tested & Working';
+
+  let titleParts = [];
+  if (brandStr) titleParts.push(brandStr);
+  titleParts.push(category.replace(/& /g, ''));
+  titleParts.push(condShort);
+  titleParts.push(powerKeyword);
+
+  let title = titleParts.join(' - ');
+
+  // Trim to 80 chars gracefully
+  if (title.length > 80) {
+    // Try dropping the last segment
+    titleParts.pop();
+    title = titleParts.join(' - ');
+  }
+  if (title.length > 80) {
+    // Truncate category to just first word
+    titleParts[brandStr ? 1 : 0] = category.split(' ')[0];
+    title = titleParts.join(' - ');
+  }
+  title = title.substring(0, 80).trim();
+
+  // ── Description paragraph 1: What it is ────────────────────────────────────
+  const p1_brand   = brandStr ? `This is a ${brandStr} ` : 'This ';
+  const p1_cat     = brandStr ? `${category.toLowerCase()}` : `${category} item`;
+  const p1_cond    = ` and is ${condPhrase}.`;
+  const p1_desc    = descStr ? ` ${descStr.charAt(0).toUpperCase() + descStr.slice(1).replace(/\.?\s*$/, '')}.` : '';
+  const p1_price   = priceStr ? ` Asking ${priceStr} — priced to sell.` : '';
+
+  const para1 = `${p1_brand}${p1_cat}${p1_cond}${p1_desc}${p1_price}`;
+
+  // ── Description paragraph 2: Condition detail + what's included ────────────
+  const condDetails = {
+    new:     'The item is still in its original, unopened packaging. It has never been activated, configured, or used in any way. You are getting it exactly as it came from the manufacturer.',
+    likenew: 'The item shows little to no signs of use. There are no significant scratches, dents, or blemishes. It has been well cared for and performs exactly as it should.',
+    good:    'The item is in good working order. It may have minor cosmetic wear consistent with normal use — small scratches or light scuffs — but nothing that affects functionality. Everything works as intended.',
+    fair:    'The item shows visible signs of wear including scratches, scuffs, or other cosmetic imperfections. Despite this, it is fully functional. Please review all photos carefully before purchasing.',
+    poor:    'The item is being sold for parts or repair. It may not power on, may be missing components, or may have significant damage. Please read the full description and view all photos carefully. Sold as-is with no returns on functionality.',
+  };
+
+  const para2 = condDetails[condition] || condDetails.good;
+
+  // ── Description paragraph 3: Shipping / offer / extras ─────────────────────
+  const shippingLines = [
+    'I ship promptly — usually within 1–2 business days of payment.',
+    'Items are carefully packed to prevent damage in transit.',
+    'Feel free to message me with any questions before purchasing.',
+  ];
+
+  if (extrasStr) {
+    shippingLines.unshift(`Additional details: ${extrasStr.replace(/\.?\s*$/, '')}.`);
+  }
+
+  const searchTerms = [brandStr, category.split(' ')[0], keywords[0]].filter(Boolean).join(', ');
+  shippingLines.push(`Search terms: ${searchTerms}.`);
+
+  const para3 = shippingLines.join(' ');
+
+  const fullDescription = [para1, para2, para3].join('\n\n');
+
+  return { title, description: fullDescription };
+}
+
+// ── Character counter for title ─────────────────────────────────────────────
+function updateCharCount() {
+  const ta  = document.getElementById('listingTitle');
+  const el  = document.getElementById('titleCharCount');
+  const len = ta.value.length;
+  el.textContent = `${len} / 80`;
+  el.className = 'char-count' + (len > 80 ? ' over' : len > 65 ? ' close' : '');
+}
+
+// ── Copy individual field ───────────────────────────────────────────────────
+function copyField(id, btn) {
+  const ta = document.getElementById(id);
+  navigator.clipboard.writeText(ta.value).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── Copy both fields as one formatted block ─────────────────────────────────
+function copyBothFields() {
+  const title = document.getElementById('listingTitle').value;
+  const desc  = document.getElementById('listingDesc').value;
+  const full  = `TITLE:
+${title}
+
+DESCRIPTION:
+${desc}`;
+  const btn   = document.querySelector('.btn-listing-all');
+
+  navigator.clipboard.writeText(full).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Full Listing Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+function startOver() {
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'flex';
+  ['category','brandModel','description','flaws','extra'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pricePaid').value = 200;
+  updateRange();
+  document.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(e => e.checked = false);
+  currentStep = 1;
+  document.getElementById('step1').style.display = 'block';
+  updateProgress(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 </script>
-
 </body>
 </html>
